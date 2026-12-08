@@ -1,0 +1,1787 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>IDS.online Messebeutel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,400;6..12,700;6..12,800&family=Inter:wght@400;600&display=swap">
+<style>
+/* Layout: ruhige Vorschau-Leiste oben; darunter ab 700px die Messeszene (Entwurf D) über die ganze Breite mit einem iPhone je Ansicht (Basic mit Vorschau, Basic, Premium) links der QR-Tafel. Unter 700px die Seite ohne Rahmen. Bewusst nur ein helles Erscheinungsbild: der Messebeutel ist hell. */
+:root {
+  /* Michaels Farben (Vorlage „QR-Seite“) */
+  --ink: #0E1E2F;
+  --ink-2: #193C4D;
+  --slate: #4A5F6A;
+  --field: #5D737E;
+  --grey: #8F9CA3;
+  --line: #D8E1E5;
+  --mist: #EEF4F6;
+  --accent: #FEB13D;
+  --brand-red: #C4001A;
+  --ok: #1B7A3D;
+  --white: #FFFFFF;
+  /* nur Vorschau-Rahmen, nicht Teil des Designs */
+  --pv-bar: #1d2733;
+  --pv-bar-fg: #e8edf2;
+  --pv-bar-muted: #9aa7b4;
+  --pv-seg: #2c3846;
+  --pv-room: #F5F4F1;
+  --font-page: "Nunito Sans", "Soleil", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  --font-preview: "Inter", -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  color-scheme: light;
+}
+html, body { height: 100%; }
+body { margin: 0; }
+body { background: var(--pv-room); color: var(--ink); font-family: var(--font-page); overflow-x: hidden; display: flex; flex-direction: column; }
+*, *::before, *::after { box-sizing: border-box; }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--ink-2); outline-offset: 2px; }
+
+/* ---------- Vorschau-Leiste ---------- */
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--pv-bar); }
+.pv-bar {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; flex: none;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  min-height: 52px; padding-block: 8px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  background: var(--pv-bar); color: var(--pv-bar-fg); font-family: var(--font-preview); font-size: 13px;
+}
+.pv-label { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+.pv-tag { padding: 2px 7px; border: 1px solid var(--pv-bar-muted); border-radius: 4px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--pv-bar-muted); }
+.pv-name { font-weight: 600; white-space: nowrap; }
+.pv-hint { color: var(--pv-bar-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pv-controls { display: flex; align-items: center; gap: 10px; flex: none; }
+.pv-seg { display: inline-flex; padding: 3px; border-radius: 8px; background: var(--pv-seg); }
+.pv-seg button { min-width: 84px; padding: 6px 14px; border: 0; border-radius: 6px; background: transparent; color: var(--pv-bar-fg); font-weight: 600; cursor: pointer; white-space: nowrap; }
+.pv-seg button[aria-pressed="true"] { background: var(--white); color: var(--ink); }
+.pv-seg .sm { display: none; }
+@media (max-width: 1099px) { .pv-seg .lg { display: none; } .pv-seg .sm { display: inline; } }
+.pv-reset { padding: 6px 12px; border: 1px solid var(--pv-bar-muted); border-radius: 6px; background: transparent; color: var(--pv-bar-fg); cursor: pointer; white-space: nowrap; }
+.pv-reset:hover, .pv-seg button:hover { filter: brightness(1.15); }
+.pv-sub { display: none; }
+@media (max-width: 1099px) { .pv-bar { flex-wrap: wrap; row-gap: 8px; } .pv-controls { flex-wrap: wrap; justify-content: flex-end; row-gap: 8px; } }
+
+/* ---------- Szene und Telefone ---------- */
+.stage { position: relative; flex: 1 0 auto; min-height: 560px; overflow: hidden; }
+.scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: hidden; }
+.scene::before { content: ""; position: absolute; inset: -6px; background: #F5F4F1 url("hintergrund/messestand-foto.webp") right center / cover no-repeat; filter: blur(1.2px) saturate(.75); }
+.scene::after { content: ""; position: absolute; inset: 0; background: rgba(245, 244, 241, .5); }
+/* Schritt 1: der QR-Code auf der Tafel scharf; zweite Lage des Fotos, gleiche cover-Lage, weiche Maske auf die QR-Fläche (Prozent des Fotos) */
+.scene { isolation: isolate; }
+.scene-sharp { position: absolute; inset: -6px; z-index: 1; overflow: hidden; container-type: size; opacity: 0; transition: opacity .25s ease; pointer-events: none; }
+.stage.is-scan .scene-sharp { opacity: 1; }
+.scene-sharp i { position: absolute; right: 0; top: 50%; width: max(100cqw, 179.21cqh); aspect-ratio: 2000 / 1116; transform: translateY(-50%); background: url("hintergrund/messestand-foto.webp") center / 100% 100% no-repeat;
+  -webkit-mask-image: linear-gradient(to right, transparent 66.6%, #000 68.6%, #000 98.2%, transparent 99.6%), linear-gradient(to bottom, transparent 32.4%, #000 35.4%, #000 92.6%, transparent 95.4%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, transparent 66.6%, #000 68.6%, #000 98.2%, transparent 99.6%), linear-gradient(to bottom, transparent 32.4%, #000 35.4%, #000 92.6%, transparent 95.4%);
+  mask-composite: intersect; }
+@media (prefers-reduced-motion: reduce) { .scene-sharp { transition: none; } }
+.slot { position: absolute; left: 0; top: 0; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.slot[hidden] { display: none !important; }
+.slot-label { padding: 5px 12px; border-radius: 999px; background: rgba(255, 255, 255, .92); border: 1px solid #DDDCD7; color: #3d4652; font-family: var(--font-preview); font-size: 13px; font-weight: 600; white-space: nowrap; box-shadow: 0 1px 4px rgba(14, 30, 47, .06); }
+.phone-box { position: relative; width: calc(418px * var(--s, 1)); height: calc(872px * var(--s, 1)); }
+.phone {
+  position: absolute; top: 0; left: 0; width: 418px; height: 872px;
+  transform: scale(var(--s, 1)); transform-origin: top left;
+  padding: 14px; border-radius: 58px; background: var(--ink);
+  box-shadow: inset 0 0 0 2px var(--slate), 0 30px 60px rgba(14, 30, 47, .22), 0 8px 18px rgba(14, 30, 47, .14);
+}
+.screen { position: relative; width: 390px; height: 844px; border-radius: 44px; overflow: hidden; background: var(--white); display: flex; flex-direction: column; }
+.m-status { position: relative; flex: none; height: 50px; padding: 4px 30px 0 36px; display: flex; align-items: center; justify-content: space-between; background: var(--white); color: var(--ink); font-size: 16px; font-weight: 700; }
+.m-status .island { position: absolute; top: 11px; left: 136px; width: 118px; height: 32px; border-radius: 16px; background: var(--ink); }
+.m-status-icons { display: flex; align-items: center; gap: 6px; }
+.m-home { flex: none; height: 28px; display: flex; align-items: center; justify-content: center; background: var(--white); }
+.m-home span { width: 136px; height: 5px; border-radius: 3px; background: var(--ink); }
+.scroller { position: relative; flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; }
+.scroller::-webkit-scrollbar { display: none; }
+.layer-host { position: absolute; left: 0; right: 0; top: 50px; bottom: 28px; z-index: 5; }
+.layer-host:empty { display: none; }
+
+/* ---------- Michaels Seite (aus Basis.dc.html, BasisMSB.dc.html, Main.dc.html) ---------- */
+.m { min-height: 100%; padding: 12px 18px 12px; display: flex; flex-direction: column; gap: 10px; background: var(--white); color: var(--ink); font-family: var(--font-page); -webkit-font-smoothing: antialiased; }
+.m a { color: var(--ink); }
+.m a:hover { color: var(--ink-2); }
+.m-layer a { color: var(--ink); }
+.m-menu { display: flex; align-items: center; justify-content: flex-end; gap: 12px; }
+.m-menu-text { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.25; }
+.m-menu-text span:first-child { font-size: 16px; }
+.m-menu-text span:last-child { font-size: 12.5px; }
+.m-menu-btn { width: 40px; height: 40px; flex: none; padding: 0; background: var(--white); border: 1px solid var(--line); border-radius: 8px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.m-head { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 8px 8px; background: var(--white); border: 1px solid var(--line); border-radius: 12px; }
+.m-save { position: absolute; top: 6px; right: 6px; width: 44px; height: 44px; padding: 0; border: 0; background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.m-save span { width: 28px; height: 28px; border-radius: 50%; background: var(--ink); display: flex; align-items: center; justify-content: center; }
+.m-logo { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.m-logo img { width: 78px; height: 49px; object-fit: cover; display: block; }
+.m-logo span { font-size: 9px; color: var(--brand-red); }
+.m-head h1 { margin: 0; font-size: 22px; line-height: 1.2; font-weight: 700; text-align: center; }
+.m-head p { margin: 0; max-width: 310px; font-size: 13px; line-height: 1.4; text-align: center; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.m-chip { align-self: stretch; min-height: 26px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--grey); border-radius: 4px; font-size: 12.5px; }
+.m-cta-wrap { display: flex; flex-direction: column; padding: 0 0 4px; }
+.m-cta { min-height: 54px; border: 0; border-radius: 999px; padding: 10px 24px; display: flex; align-items: center; justify-content: center; gap: 10px; font-family: inherit; font-size: 18px; font-weight: 700; cursor: pointer; box-shadow: none; background: var(--accent); color: var(--ink); }
+.m-cta:hover { filter: brightness(1.03); }
+.m-nav { display: flex; flex-direction: column; gap: 6px; }
+.m-row { width: 100%; min-height: 54px; padding: 7px 12px; display: flex; align-items: center; gap: 12px; text-align: left; text-decoration: none; font-family: inherit; background: var(--white); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 2px 12px rgba(0, 0, 0, .06); color: var(--ink); }
+.m-row--hl { border: 2px solid var(--ink-2); }
+.m-row--locked { cursor: pointer; background: var(--mist); border: 1px dashed var(--grey); box-shadow: none; }
+.m-row--locked:hover { border-color: var(--slate); }
+.m-ico { width: 36px; height: 36px; flex: none; border-radius: 10px; background: var(--accent); display: flex; align-items: center; justify-content: center; }
+.m-row--locked .m-ico { background: var(--line); }
+.m-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.m-t { font-size: 16px; line-height: 1.25; font-weight: 700; color: var(--ink); }
+.m-s { font-size: 12.5px; line-height: 1.3; color: var(--slate); }
+.m-row--locked .m-t { color: var(--slate); }
+.m-end { width: 30px; height: 30px; flex: none; border-radius: 50%; background: var(--mist); display: flex; align-items: center; justify-content: center; }
+.m-row--locked .m-end { background: var(--ink); }
+.m-foot { margin-top: auto; padding-top: 4px; display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 12.5px; }
+.m-foot-row { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 10px; }
+.m-foot-row img { width: 28px; height: 28px; object-fit: contain; }
+.m-foot-row b { font-weight: 700; }
+.m-foot > a { font-size: 11.5px; }
+
+/* Basic ohne Premium: nur drei Zeilen, daher der ursprüngliche, luftige Abstand; Fläche gleichmäßig verteilt, Fuß unten */
+.m--roomy { padding: 24px 22px 18px; gap: 24px; justify-content: flex-start; }
+.m--roomy .m-head { gap: 12px; padding: 16px 8px 10px; }
+.m--roomy .m-save { top: 12px; right: 10px; }
+.m--roomy .m-logo img { width: 98px; height: 61px; }
+.m--roomy .m-head h1 { font-size: 25px; }
+.m--roomy .m-cta-wrap { padding: 0; }
+.m--roomy .m-cta { min-height: 64px; }
+.m--roomy .m-nav { gap: 10px; }
+.m--roomy .m-row { min-height: 68px; padding: 12px 14px; gap: 14px; }
+.m--roomy .m-ico { width: 40px; height: 40px; }
+.m--roomy .m-foot { margin-top: auto; gap: 12px; }
+
+/* Hinweis: weiterer Inhalt unterhalb; kurzer Hinweis bei nicht verknüpften Links */
+.more-hint { position: absolute; left: 0; right: 0; bottom: 28px; z-index: 4; height: 44px; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 4px; pointer-events: none; background: linear-gradient(to bottom, rgba(255,255,255,0), var(--white) 78%); opacity: 0; transition: opacity .2s; }
+.more-hint.on { opacity: 1; }
+.more-hint span { width: 26px; height: 26px; border-radius: 50%; background: var(--mist); display: flex; align-items: center; justify-content: center; }
+.toast { position: absolute; left: 50%; bottom: 44px; z-index: 9; transform: translate(-50%, 8px); max-width: calc(100% - 40px); padding: 10px 16px; border-radius: 20px; background: var(--ink-2); color: var(--white); font-family: var(--font-page); font-size: 14px; line-height: 1.35; font-weight: 700; width: max-content; text-align: center; box-shadow: 0 6px 20px rgba(14, 30, 47, .25); opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; }
+.toast.on { opacity: 1; transform: translate(-50%, 0); }
+@media (prefers-reduced-motion: reduce) { .toast, .more-hint { transition: none; } }
+
+/* Ebene (Kontakt, Premium-Hinweis) */
+.m-layer { position: absolute; inset: 0; display: flex; align-items: flex-end; background: rgba(14, 30, 47, .6); font-family: var(--font-page); color: var(--ink); }
+.m-sheet { width: 100%; max-height: 100%; overflow-y: auto; padding: 16px 22px 24px; display: flex; flex-direction: column; gap: 16px; background: var(--white); border-radius: 20px 20px 0 0; box-shadow: 0 -8px 30px rgba(14, 30, 47, .25); }
+.m-sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.m-sheet:focus { outline: none; }
+.m-sheet h2 { margin: 0; font-size: 19px; line-height: 1.25; font-weight: 700; color: var(--ink-2); }
+.m-close { width: 44px; height: 44px; flex: none; padding: 0; border: 0; border-radius: 50%; background: var(--mist); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.m-form { display: flex; flex-direction: column; gap: 14px; }
+.m-field { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 700; color: var(--ink-2); }
+.m-input { width: 100%; min-height: 48px; padding: 10px 12px; font-family: inherit; font-size: 16px; line-height: 1.4; font-weight: 400; color: var(--ink); background: var(--white); border: 1px solid var(--field); border-radius: 8px; }
+textarea.m-input { resize: vertical; }
+.m-presets { display: flex; flex-wrap: wrap; gap: 8px; }
+.m-preset { min-height: 44px; padding: 6px 6px; hyphens: manual; border: 1px solid var(--field); border-radius: 8px; background: var(--white); color: var(--ink-2); font-family: inherit; font-size: 12.5px; line-height: 1.2; font-weight: 700; text-align: center; cursor: pointer; }
+.m-preset { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; box-shadow: none; }
+.m-preset:hover { background: var(--mist); }
+.m-help { font-size: 12.5px; line-height: 1.35; font-weight: 400; color: var(--slate); }
+.m-input::placeholder { color: var(--grey); }
+.m-preset[aria-pressed="true"] { background: var(--ink-2); border-color: var(--ink-2); color: var(--white); }
+.m-grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.m-check { display: flex; align-items: flex-start; gap: 10px; font-size: 13px; line-height: 1.45; color: var(--ink); }
+.m-check input { width: 22px; height: 22px; flex: none; margin: 0; accent-color: var(--ink-2); }
+.m-btn { min-height: 52px; border: 0; border-radius: 999px; padding: 12px 24px; font-family: inherit; font-size: 16px; font-weight: 700; cursor: pointer; background: var(--accent); color: var(--ink); }
+.m-actions { display: flex; align-items: center; gap: 12px; }
+.m-actions .m-btn { flex: 1; }
+.m-back { min-height: 52px; padding: 12px 16px; border: 0; background: transparent; font-family: inherit; font-size: 16px; font-weight: 700; color: var(--ink-2); text-decoration: underline; cursor: pointer; }
+.m-note { margin: 0; font-size: 12.5px; line-height: 1.4; color: var(--slate); }
+.m-center { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.m-center p { margin: 0; font-size: 15px; line-height: 1.45; text-align: center; color: var(--ink); }
+.m-badge { width: 56px; height: 56px; border-radius: 50%; background: var(--mist); display: flex; align-items: center; justify-content: center; }
+.m-badge--ink { background: var(--ink); }
+.m-stretch { align-self: stretch; }
+.m-example { align-self: stretch; min-height: 60px; padding: 12px 24px; display: flex; align-items: center; justify-content: center; gap: 10px; border-radius: 999px; font-size: 17px; font-weight: 700; text-decoration: none; box-shadow: none; background: var(--accent); color: var(--ink) !important; }
+.m-target { font-size: 12.5px; line-height: 1.3; text-align: center; color: var(--slate); }
+.m-outline { align-self: stretch; min-height: 52px; border: 2px solid var(--ink-2); border-radius: 999px; padding: 12px 24px; font-family: inherit; font-size: 16px; font-weight: 700; cursor: pointer; background: var(--white); color: var(--ink-2); }
+.m-textlink { min-height: 44px; padding: 8px 16px; border: 0; background: transparent; font-family: inherit; font-size: 15px; font-weight: 700; color: var(--ink-2); text-decoration: underline; cursor: pointer; }
+
+/* ---------- Unterseiten (Aufbau nach dem echten Messebeutel, Stil wie die Startseite) ---------- */
+.sp-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.sp-back { min-height: 40px; padding: 0 14px 0 10px; display: inline-flex; align-items: center; gap: 2px; border: 1px solid var(--line); border-radius: 999px; background: var(--white); color: var(--ink); font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer; box-shadow: none; white-space: nowrap; }
+.sp-back:hover { background: var(--mist); }
+.sp-title { display: flex; flex-direction: column; gap: 2px; padding: 2px 2px 0; }
+.sp-title h1 { margin: 0; font-size: 22px; line-height: 1.2; font-weight: 700; color: var(--ink); text-wrap: balance; }
+.sp-title p { margin: 0; font-size: 12.5px; line-height: 1.35; color: var(--slate); }
+.sp-list { display: flex; flex-direction: column; gap: 10px; }
+.sp-card { width: 100%; padding: 0; display: flex; flex-direction: column; text-align: left; font-family: inherit; color: var(--ink); background: var(--white); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 2px 12px rgba(0, 0, 0, .06); overflow: hidden; cursor: pointer; }
+.sp-card:hover { border-color: var(--grey); }
+.sp-pic { display: block; width: 100%; max-width: 100%; aspect-ratio: 16 / 10; background: var(--mist); }
+.sp-pic svg { display: block; width: 100%; height: 100%; }
+.sp-body { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 6px; }
+.sp-name { font-size: 17px; line-height: 1.25; font-weight: 700; color: var(--ink); }
+.sp-short { margin: 0; font-size: 13.5px; line-height: 1.45; color: var(--slate); }
+.sp-clamp { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
+.sp-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 2px; }
+.sp-more { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; color: var(--ink-2); }
+.sp-heart { width: 40px; height: 40px; flex: none; padding: 0; border: 0; background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.sp-heart span { width: 28px; height: 28px; border-radius: 50%; background: var(--ink); display: flex; align-items: center; justify-content: center; }
+.sp-lang { display: flex; flex-direction: column; align-items: stretch; gap: 6px; font-size: 13px; font-weight: 700; color: var(--ink-2); }
+.sp-lang select { width: 100%; min-height: 48px; padding: 10px 44px 10px 14px; border: 1px solid var(--field); border-radius: 14px; -webkit-appearance: none; appearance: none; background: var(--white) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%230E1E2F' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 16px center; font-size: 16px; font-weight: 400; color: var(--ink); cursor: pointer; }
+.sp-file { display: flex; align-items: center; gap: 4px; padding-right: 4px; background: var(--white); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 2px 12px rgba(0, 0, 0, .06); }
+.sp-file-link { flex: 1; min-width: 0; min-height: 54px; padding: 8px 4px 8px 12px; display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--ink); font-size: 14.5px; line-height: 1.3; font-weight: 700; }
+.sp-file-ico { width: 36px; height: 44px; flex: none; }
+.sp-person { padding: 12px 12px 10px 12px; display: flex; flex-direction: column; gap: 10px; background: var(--white); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 2px 12px rgba(0, 0, 0, .06); }
+.sp-person-top { display: flex; align-items: center; gap: 14px; }
+.sp-photo { width: 64px; height: 64px; flex: none; border-radius: 10px; overflow: hidden; background: var(--mist); }
+.sp-photo svg { display: block; width: 100%; height: 100%; }
+.sp-person-name { font-size: 16px; line-height: 1.25; font-weight: 700; }
+.sp-person-role { font-size: 13px; line-height: 1.35; color: var(--slate); }
+.sp-person-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.sp-chip { padding: 3px 10px; border: 1px solid var(--line); border-radius: 999px; font-size: 12px; color: var(--slate); white-space: nowrap; }
+.sp-contact { min-height: 40px; padding: 6px 4px 6px 10px; border: 0; background: transparent; font-family: inherit; font-size: 14.5px; font-weight: 700; color: var(--ink); cursor: pointer; white-space: nowrap; }
+.sp-contact:hover { text-decoration: underline; }
+.sp-gallery { display: flex; flex-direction: column; gap: 8px; }
+.sp-stage { width: 100%; max-width: 100%; aspect-ratio: 4 / 3; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); background: var(--mist); }
+.sp-stage svg { display: block; width: 100%; height: 100%; }
+/* Produktfotos (Renfert): Freisteller auf Weiß, ganz sichtbar */
+button.sp-pic { padding: 0; border: 0; cursor: pointer; }
+.sp-pic--photo, .sp-stage--photo { background: var(--white); }
+.sp-pic img, .sp-stage img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.sp-pic--photo img { padding: 10px; }
+.sp-stage--photo img { padding: 14px; }
+.sp-card .sp-pic--photo { border-bottom: 1px solid var(--line); }
+/* Über Renfert */
+.ab-head { display: flex; align-items: center; gap: 14px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--white); }
+.ab-logo { width: 72px; height: 46px; flex: none; display: flex; align-items: center; justify-content: center; }
+.ab-logo img { width: 72px; height: 45px; object-fit: cover; display: block; }
+.ab-name { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 13px; line-height: 1.4; color: var(--slate); }
+.ab-name b { font-size: 18px; line-height: 1.25; font-weight: 800; color: var(--ink); }
+.ab-facts { margin: 0; padding: 4px 14px; border-radius: 14px; background: var(--mist); display: flex; flex-direction: column; }
+.ab-facts > div { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; font-size: 14px; line-height: 1.35; }
+.ab-facts > div + div { border-top: 1px solid var(--line); }
+.ab-facts dt { color: var(--slate); }
+.ab-facts dd { margin: 0; min-width: 0; font-weight: 700; color: var(--ink); text-align: right; overflow-wrap: anywhere; }
+.ab-cats { display: flex; flex-direction: column; gap: 8px; }
+.ab-cats h2 { margin: 4px 0 0; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--slate); }
+.ab-cats ul { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px; }
+.ab-cats li { max-width: 100%; padding: 5px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--white); font-size: 12.5px; line-height: 1.3; color: var(--ink-2); overflow-wrap: anywhere; }
+/* Alle Produkte: kompakte Liste */
+.pr-list { display: flex; flex-direction: column; gap: 8px; }
+.pr-item { display: flex; align-items: center; gap: 2px; padding-right: 4px; background: var(--white); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 2px 12px rgba(0, 0, 0, .06); }
+.pr-link { flex: 1; min-width: 0; padding: 8px 4px 8px 8px; display: flex; align-items: center; gap: 12px; border: 0; background: transparent; text-align: left; font-family: inherit; color: var(--ink); cursor: pointer; }
+.pr-link:hover .pr-name { text-decoration: underline; }
+.pr-pic { width: 76px; height: 76px; flex: none; border-radius: 10px; border: 1px solid var(--line); background: var(--white); overflow: hidden; }
+.pr-pic img { display: block; width: 100%; height: 100%; object-fit: contain; padding: 5px; }
+.pr-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.pr-cat { font-size: 11px; line-height: 1.3; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--slate); }
+.pr-name { font-size: 15px; line-height: 1.25; font-weight: 700; color: var(--ink); overflow-wrap: anywhere; }
+.pr-short { font-size: 12.5px; line-height: 1.35; color: var(--slate); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+/* Alle Produkte: Suche, Produktgruppen, Gruppen-Chips */
+.pq { position: relative; display: flex; align-items: center; }
+.pq > svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); pointer-events: none; }
+.pq input { width: 100%; min-height: 48px; padding: 10px 46px 10px 42px; border: 1px solid var(--field); border-radius: 999px; background: var(--white); font-family: inherit; font-size: 16px; color: var(--ink); }
+.pq input::placeholder { color: var(--grey); }
+.pq-x { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.pq-x span { width: 24px; height: 24px; border-radius: 50%; background: var(--mist); display: flex; align-items: center; justify-content: center; }
+.pq-x:hover span { background: var(--line); }
+.pq-x[hidden] { display: none; }
+.pr-area { display: flex; flex-direction: column; gap: 10px; }
+.pg-h { margin: 4px 0 0; font-size: 17px; line-height: 1.25; font-weight: 800; color: var(--ink); }
+.pg-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.pg-card { min-width: 0; padding: 0; display: flex; flex-direction: column; text-align: left; font-family: inherit; color: var(--ink); background: var(--white); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 2px 12px rgba(0, 0, 0, .06); overflow: hidden; cursor: pointer; }
+.pg-card:hover { border-color: var(--grey); }
+.pg-pic { display: block; width: 100%; max-width: 100%; aspect-ratio: 4 / 3; border-bottom: 1px solid var(--line); background: var(--white); }
+.pg-pic img { display: block; width: 100%; height: 100%; object-fit: contain; padding: 8px; }
+.pg-body { flex: 1; padding: 9px 11px 11px; display: flex; flex-direction: column; gap: 3px; }
+.pg-name { font-size: 15px; line-height: 1.25; font-weight: 800; color: var(--ink); overflow-wrap: anywhere; hyphens: auto; }
+.pg-desc { font-size: 12.5px; line-height: 1.35; color: var(--slate); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
+.pg-n { margin-top: auto; padding-top: 4px; font-size: 12px; font-weight: 700; color: var(--ink-2); }
+.pr-hits { margin: 2px 0 0; font-size: 13px; font-weight: 700; color: var(--slate); }
+.pr-none { margin: 0; padding: 18px 14px; border: 1px dashed var(--grey); border-radius: 12px; font-size: 14px; color: var(--slate); text-align: center; }
+.pr-area .rb-chips { margin: 0 -2px; }
+.sp-thumbs { display: flex; gap: 8px; }
+.sp-thumb { width: 56px; height: 56px; padding: 0; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--mist); cursor: pointer; }
+.sp-thumb svg { display: block; width: 100%; height: 100%; }
+.sp-thumb[aria-pressed="true"] { border: 2px solid var(--ink-2); }
+.sp-maker { margin: 0; font-size: 13px; color: var(--slate); }
+.sp-h { margin: 0; font-size: 22px; line-height: 1.2; font-weight: 700; color: var(--ink); text-wrap: balance; }
+.sp-text { display: flex; flex-direction: column; gap: 10px; }
+.sp-text p { margin: 0; font-size: 14.5px; line-height: 1.55; color: var(--ink); }
+.sp-text .sp-lead { font-weight: 700; color: var(--ink-2); }
+.sp-actions { display: flex; flex-direction: column; gap: 10px; padding-top: 4px; }
+.sp-flyer { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.sp-date { font-size: 12.5px; color: var(--slate); }
+.sp-exit { margin-top: 8px; padding: 22px 18px; display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; background: var(--mist); border-radius: 14px; }
+.sp-exit .m-badge:not(.m-badge--ink) { background: var(--white); }
+.sp-exit h2 { margin: 0; font-size: 19px; line-height: 1.3; color: var(--ink-2); text-wrap: balance; }
+.sp-exit p { margin: 0; font-size: 14.5px; line-height: 1.5; color: var(--ink); }
+.sp-url { font-size: 13px; color: var(--slate); word-break: break-all; }
+.m-to { margin: 0; font-size: 14px; color: var(--ink); }
+
+/* ---------- Musterbestellung ---------- */
+.mb-intro { margin: 0; font-size: 14px; line-height: 1.5; color: var(--ink); }
+.mb-info { padding: 12px 12px 14px 16px; display: flex; flex-direction: column; gap: 8px; border: 1px solid var(--accent); border-radius: 14px; background: var(--white); }
+.mb-info-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.mb-info h2, .mb-pick h2, .mb-form h2 { margin: 0; font-size: 17px; line-height: 1.25; font-weight: 700; color: var(--ink); }
+.mb-info p { margin: 0; font-size: 13.5px; line-height: 1.45; color: var(--ink); }
+.mb-info-x { width: 36px; height: 36px; background: transparent; }
+.mb-pick { padding: 14px 12px 12px; display: flex; flex-direction: column; gap: 6px; border-radius: 14px; background: #FFF7EA; }
+.mb-pick > p { margin: 0 0 6px; font-size: 13px; line-height: 1.4; color: var(--slate); }
+.mb-list { display: flex; flex-direction: column; gap: 8px; }
+.mb-item { display: flex; gap: 12px; padding: 8px; background: var(--white); border: 1px solid var(--line); border-radius: 12px; }
+.mb-item.is-on { border: 2px solid var(--ink-2); padding: 7px; }
+.mb-pic { width: 84px; height: 84px; flex: none; border-radius: 8px; overflow: hidden; background: var(--mist); }
+.mb-pic svg { display: block; width: 100%; height: 100%; }
+.mb-pic--photo { border: 1px solid var(--line); background: var(--white); }
+.mb-pic--photo img { display: block; width: 100%; height: 100%; object-fit: contain; padding: 6px; }
+.mb-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
+.mb-name { font-size: 15px; line-height: 1.25; font-weight: 700; color: var(--ink); }
+.mb-short { font-size: 12.5px; line-height: 1.35; color: var(--slate); }
+.mb-add { margin-top: auto; min-height: 36px; padding: 4px 12px 4px 9px; display: inline-flex; align-items: center; gap: 5px; border: 1px solid var(--ink-2); border-radius: 999px; background: var(--white); color: var(--ink-2); font-family: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; box-shadow: none; }
+.mb-add:hover { background: var(--mist); }
+.mb-add[aria-pressed="true"] { background: var(--ink-2); color: var(--white); }
+.mb-wait { margin: 0; padding: 12px 14px; border: 1px dashed var(--grey); border-radius: 12px; font-size: 13px; line-height: 1.4; color: var(--slate); text-align: center; }
+.mb-form { display: flex; flex-direction: column; gap: 12px; }
+.mb-sel { margin: 0; font-size: 13px; line-height: 1.4; color: var(--slate); }
+.mb-sel b { color: var(--ink); }
+.mb-group { margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.mb-group legend { padding: 0 0 8px; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--slate); }
+.mb-plz { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 10px; }
+.mb-req { font-style: normal; color: var(--brand-red); }
+.mb-actions { display: flex; flex-direction: column; align-items: stretch; gap: 4px; padding-top: 2px; }
+.mb-actions .m-btn { line-height: 1.25; }
+.mb-done-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 700; color: var(--ink); }
+
+/* ---------- Merken: Herzen, Merkliste ---------- */
+.hb span { box-sizing: border-box; background: var(--white); border: 1.5px solid var(--ink); }
+.hb[aria-pressed="true"] span { background: var(--ink); border-color: var(--ink); }
+.hb:hover span { background: var(--mist); }
+.hb[aria-pressed="true"]:hover span { background: var(--ink-2); }
+.sp-headrow { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.sp-headrow .sp-h { flex: 1; min-width: 0; }
+.sp-headrow .sp-heart { margin-top: -6px; margin-right: -6px; }
+.sp-person-top > div { flex: 1; min-width: 0; }
+.m-known { margin: 0; padding: 10px 12px; display: flex; align-items: flex-start; gap: 8px; border-radius: 10px; background: var(--mist); font-size: 13px; line-height: 1.4; color: var(--ink-2); }
+.m-known svg { flex: none; margin-top: 1px; }
+.m-what { margin: 0; font-size: 14.5px; line-height: 1.45; color: var(--ink); }
+.m-what b { color: var(--ink-2); }
+.sv-who { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 10px; padding: 8px 4px 8px 12px; border-radius: 10px; background: var(--mist); font-size: 13px; line-height: 1.4; color: var(--ink-2); }
+.sv-who span { min-width: 0; overflow-wrap: anywhere; }
+.sv-who .m-textlink { min-height: 40px; padding: 6px 8px; font-size: 14px; }
+.sv-group { display: flex; flex-direction: column; gap: 8px; }
+.sv-group h2 { margin: 6px 0 0; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--slate); }
+.sv-list { display: flex; flex-direction: column; gap: 8px; }
+.sv-item { display: flex; align-items: center; gap: 4px; padding-right: 4px; background: var(--white); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 2px 12px rgba(0, 0, 0, .06); }
+.sv-link { flex: 1; min-width: 0; min-height: 54px; padding: 8px 6px 8px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; border: 0; background: transparent; text-align: left; font-family: inherit; font-size: 14.5px; line-height: 1.3; font-weight: 700; color: var(--ink); cursor: pointer; }
+.sv-link:hover span { text-decoration: underline; }
+.sv-link svg { flex: none; }
+
+/* sieben Zeilen: Startseite behutsam verdichtet (Logo und Name unverändert) */
+.m--home { padding-top: 8px; padding-bottom: 8px; gap: 8px; }
+.m--home .m-head { gap: 4px; padding: 8px 8px 7px; }
+.m--home .m-chip { min-height: 24px; }
+.m--home .m-cta { min-height: 50px; }
+.m--home .m-cta-wrap { padding: 0; }
+.m--home .m-nav { gap: 10px; }
+.m--home .m-row { min-height: 68px; padding: 12px 14px; gap: 14px; }
+.m--home .m-ico { width: 40px; height: 40px; }
+
+/* ---------- Handybreite: ohne Szene und Rahmen ---------- */
+@media (max-width: 699px) {
+  body { background: var(--white); }
+  .pv-bar { min-height: 44px; padding-block: 6px; font-size: 12px; }
+  .pv-label { display: none; }
+  .pv-controls { flex: 1; min-width: 0; gap: 8px; }
+  .pv-seg { flex: 1; min-width: 0; }
+  .pv-seg button { flex: 1 1 auto; min-width: 0; padding: 6px 8px; }
+  .pv-reset { padding: 6px 10px; }
+  .pv-controls { flex-wrap: wrap; row-gap: 6px; }
+  .stage { min-height: 0; overflow: visible; }
+  .scene, .slot-label, .m-status, .m-home { display: none; }
+  .slot { position: static; display: block; transform: none !important; }
+  .slot.is-off { display: none; }
+  .phone-box, .phone, .screen { position: static; width: auto; height: auto; transform: none; padding: 0; border-radius: 0; box-shadow: none; background: var(--white); }
+  .screen { overflow: visible; display: block; }
+  .scroller { overflow: visible; }
+  .m { min-height: calc(100dvh - 44px); max-width: 480px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .layer-host { position: fixed; inset: 0; z-index: 15; }
+  .m-sheet { max-width: 520px; margin: 0 auto; padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
+  .m-layer { justify-content: center; }
+  .toast { position: fixed; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); z-index: 40; }
+  .more-hint { position: fixed; bottom: 0; z-index: 12; height: calc(44px + env(safe-area-inset-bottom, 0px)); padding-bottom: calc(4px + env(safe-area-inset-bottom, 0px)); }
+  .slot.is-off .more-hint, .slot[hidden] .more-hint { display: none; }
+}
+@media (max-width: 1099px) and (min-width: 700px) { .pv-hint { display: none; } }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+/* Schritt 2: Hinweis zur Bestätigungs-E-Mail größer; das Schließen-Kreuz sitzt im selben grauen Kasten */
+.m-sheet .m-sheet-head--top { align-items: flex-start; gap: 8px; padding: 16px 10px 16px 16px; border-radius: 14px; background: var(--mist); }
+.m-sheet .m-sheet-head--top .m-notice { flex: 1; min-width: 0; margin: 0; padding: 4px 0 0; border: 0; border-radius: 0; background: transparent; font-size: 15.5px; line-height: 1.5; color: var(--ink); }
+.m-sheet .m-sheet-head--top .m-notice svg { width: 22px; height: 22px; flex: none; }
+.m-sheet .m-sheet-head--top .m-close { width: 40px; height: 40px; margin-top: -6px; background: var(--white); }
+/* Fehlerhinweis am Feld */
+.m-input[aria-invalid="true"] { border: 2px solid var(--brand-red); }
+.m-err { font-size: 12.5px; line-height: 1.35; font-weight: 700; color: var(--brand-red); }
+/* Fuß: Im orangen Logo ragt der Mauszeiger über das Quadrat hinaus; Bild so vergrößert und versetzt, dass das orange Quadrat so hoch ist wie das blaue (28px) und oben bündig sitzt */
+.m-foot-row img[alt="IDS.online"] { width: 32px; height: 32px; transform: translateY(2px); }
+/* Kopf: Logo und Herstellername tragen die Seite, der Kontakt-Button tritt etwas zurück */
+.m--roomy .m-logo img { width: 112px; height: 70px; }
+.m--roomy .m-head h1 { font-size: 28px; font-weight: 800; letter-spacing: -.01em; }
+.m--roomy .m-cta { min-height: 56px; font-size: 17px; }
+/* Kategorie-Chip: Text optisch mittig (Versalhöhe), kräftiger */
+.m .m-chip { min-height: 30px; padding: 0 10px; border: 1.5px solid var(--slate); border-radius: 6px; font-size: 13.5px; line-height: 1; font-weight: 700; color: var(--ink-2); }
+.m .m-chip { text-box: trim-both cap alphabetic; }
+/* Herz: etwas größer und kräftiger, sitzt mittig im Kreis */
+.m-save svg, .sp-heart svg { display: block; width: 16px; height: 16px; stroke-width: 2.2; }
+/* Nachricht: Vorschlag liegt im Eingabefeld und verschwindet, sobald Text im Feld steht */
+.m-msg { display: flex; flex-direction: column; border: 1px solid var(--field); border-radius: 8px; background: var(--white); overflow: hidden; }
+.m-msg:focus-within { outline: 2px solid var(--ink-2); outline-offset: 2px; }
+.m-msg .m-input { border: 0; border-radius: 0; min-height: 0; resize: none; outline: none; }
+.m-msg .m-preset { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; margin: 0 8px 8px; padding: 8px 10px; min-height: 44px; border: 1px dashed var(--field); border-radius: 6px; background: var(--mist); color: var(--slate); font-size: 14px; line-height: 1.4; font-weight: 400; text-align: left; }
+.m-msg .m-preset b { font-size: 12px; font-weight: 700; color: var(--ink-2); }
+.m-msg .m-preset:hover { border-color: var(--ink-2); }
+.m-msg .m-input:not(:placeholder-shown) + .m-preset { display: none; }
+/* Schritt 2: Meldung zur Bestätigungs-E-Mail oben im Blatt */
+.m-sheet-head--top { align-items: flex-start; }
+.m-notice { flex: 1; min-width: 0; font-size: 14px; line-height: 1.45; }
+.m-notice b { overflow-wrap: anywhere; }
+.m-intro { display: flex; flex-direction: column; gap: 4px; }
+/* Merkliste: Vorschau-Knopf im Stil der dunklen Vorschau-Leiste */
+.sv-sim { min-height: 32px; padding: 4px 10px 4px 6px; display: inline-flex; align-items: center; gap: 8px; border: 0; border-radius: 6px; background: var(--pv-bar); color: var(--pv-bar-fg); font-family: var(--font-preview); font-size: 12.5px; font-weight: 600; cursor: pointer; }
+.sv-sim:hover { filter: brightness(1.15); }
+.sv-sim .pv-tag { padding: 1px 5px; font-size: 10px; }
+.sv-acts { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; }
+.m-sheet .sv-sim { align-self: center; }
+
+/* ---------- Ablauf: fünf Schritte in der Vorschau-Leiste ---------- */
+.pv-flow { display: flex; align-items: center; gap: 8px; order: 2; }
+.pv-seg { order: 1; }
+.pv-reset { order: 3; }
+.pv-flow-lab { color: var(--pv-bar-muted); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; }
+.pv-seg--flow button { min-width: 0; padding: 6px 10px; display: inline-flex; align-items: center; gap: 6px; }
+.pv-seg--flow .n { width: 18px; height: 18px; flex: none; border-radius: 50%; border: 1.5px solid currentColor; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; line-height: 1; font-variant-numeric: tabular-nums; }
+.pv-seg--flow button[aria-pressed="true"] .n { background: var(--ink); border-color: var(--ink); color: var(--white); }
+.pv-hint { display: none; }
+@media (min-width: 1700px) { .pv-hint { display: inline; } }
+@media (max-width: 1399px) { .pv-seg .lg { display: none; } .pv-seg .sm { display: inline; } }
+@media (max-width: 699px) {
+  .pv-flow { order: 3; flex: 1 0 100%; min-width: 0; }
+  .pv-reset { order: 2; }
+  .pv-seg--flow { flex: 1; min-width: 0; }
+  .pv-seg--flow button { flex: 1 1 0; justify-content: center; padding: 6px 4px; }
+  .pv-seg--flow .t { display: none; }
+  .pv-seg--flow .n { width: 22px; height: 22px; font-size: 12px; }
+}
+
+/* Schritt 1: Messestand, QR-Aufsteller groß */
+
+/* ---------- Kamera (Schritt 1) ---------- */
+.cam { --cam: #12171D; min-height: 100%; padding: 16px 18px 22px; display: flex; flex-direction: column; align-items: center; gap: 18px; background: var(--cam); color: var(--white); font-family: var(--font-page); }
+.cam-mode { font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+.cam-view { position: relative; width: 100%; max-width: 100%; flex: 1; min-height: 360px; border-radius: 18px; overflow: hidden; display: flex; align-items: center; justify-content: center; background: radial-gradient(ellipse at 50% 30%, #3A4654 0%, #1F2731 70%); }
+.cam-view::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 34%; background: #2A333E; }
+.cam-qr { position: relative; width: 190px; height: 190px; padding: 8px; border-radius: 10px; background: var(--white); box-shadow: 0 10px 30px rgba(0, 0, 0, .35); }
+.cam-qr img { display: block; width: 100%; height: 100%; }
+.cam-frame { position: absolute; width: 236px; height: 236px; left: 50%; top: 50%; transform: translate(-50%, -50%); pointer-events: none; }
+.cam-frame i { position: absolute; width: 38px; height: 38px; border: 4px solid var(--accent); }
+.cam-frame i:nth-child(1) { left: 0; top: 0; border-right: 0; border-bottom: 0; border-radius: 12px 0 0 0; }
+.cam-frame i:nth-child(2) { right: 0; top: 0; border-left: 0; border-bottom: 0; border-radius: 0 12px 0 0; }
+.cam-frame i:nth-child(3) { left: 0; bottom: 0; border-right: 0; border-top: 0; border-radius: 0 0 0 12px; }
+.cam-frame i:nth-child(4) { right: 0; bottom: 0; border-left: 0; border-top: 0; border-radius: 0 0 12px 0; }
+.cam-hit { width: 100%; padding: 12px 12px 12px 14px; display: flex; align-items: center; gap: 12px; border-radius: 16px; background: rgba(255, 255, 255, .96); color: var(--ink); }
+.cam-hit img { width: 36px; height: 36px; flex: none; object-fit: contain; }
+.cam-hit span { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 13px; line-height: 1.3; color: var(--slate); }
+.cam-hit b { font-size: 15px; color: var(--ink); }
+.cam-hit .m-btn { min-height: 44px; padding: 8px 16px; font-size: 15px; flex: none; }
+.cam-shutter { width: 64px; height: 64px; flex: none; border-radius: 50%; border: 4px solid var(--white); background: rgba(255, 255, 255, .25); }
+/* Merkliste sichern: Hauptaktion über die volle Breite, „Nicht jetzt“ als Textlink darunter */
+.rb-pw .rb-pw-acts { display: flex; flex-direction: column; align-items: stretch; gap: 4px; }
+.rb-pw .rb-pw-acts .m-btn { width: 100%; }
+.rb-pw .rb-pw-acts .m-textlink { align-self: center; }
+/* Merkliste: „Angemeldet als“, Adresse und „Abmelden“ untereinander, linksbündig */
+.m .sv-who { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 2px; }
+.m .sv-who > span:first-child b { display: block; overflow-wrap: anywhere; }
+.m .sv-who .sv-acts { align-self: flex-start; }
+.m .sv-who .m-textlink { min-height: 36px; padding: 4px 0; }
+/* Merkliste: keine Herzen in der Liste (ruhiger); das Herz steht erst auf der Unterseite des Eintrags */
+.rb-sec .hb { display: none; }
+/* Merkliste: Hinweis „dauerhaft sichern“ steht oben, als Karte mit eigener Schaltfläche */
+.m .rb-acct.rb-acct--top { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 12px; margin: 0; padding: 14px; border: 1.5px solid var(--accent); border-radius: 14px; background: #FFF7EA; font-size: 13.5px; line-height: 1.4; color: var(--ink); text-align: left; }
+.m .rb-acct.rb-acct--top svg { width: 22px; height: 22px; margin-top: 1px; }
+.m .rb-acct.rb-acct--top b { display: block; font-size: 15.5px; line-height: 1.3; }
+.m .rb-acct.rb-acct--top .m-btn { grid-column: 1 / -1; min-height: 46px; padding: 8px 20px; font-size: 15px; }
+/* Kamerabild füllt den ganzen Bildschirm, der QR-Code sitzt genau in der Mitte; Treffer und Auslöser liegen darüber */
+.cam { position: relative; display: block; padding: 0; min-height: max(100%, 620px); }
+.cam-view { position: absolute; inset: 0; min-height: 0; border-radius: 0; }
+.cam-mode { position: absolute; left: 0; right: 0; top: 16px; z-index: 2; text-align: center; }
+.cam-hit { position: absolute; left: 16px; right: 16px; bottom: 104px; z-index: 2; width: auto; }
+.cam-hit img { width: 54px; height: 34px; object-fit: contain; }
+.cam-hit { flex-wrap: wrap; row-gap: 10px; }
+.cam-hit span { flex: 1 1 0; white-space: nowrap; }
+.cam-hit span b { display: block; white-space: nowrap; }
+.cam-hit span { font-size: 12.5px; }
+.cam-hit .m-btn { flex: 1 0 100%; }
+.cam-shutter { position: absolute; left: 50%; bottom: 22px; z-index: 2; transform: translateX(-50%); }
+@media (max-width: 699px) { .cam { min-height: calc(100dvh - 90px); } }
+
+/* ---------- E-Mail an den Besucher (Schritt 3) ---------- */
+.ml { min-height: 100%; padding: 10px 16px 18px; display: flex; flex-direction: column; gap: 12px; background: var(--white); color: var(--ink); font-family: var(--font-preview); }
+.ml-top { display: flex; align-items: center; justify-content: space-between; }
+.ml-inbox { min-height: 40px; padding: 4px 6px 4px 0; display: inline-flex; align-items: center; gap: 2px; border: 0; background: transparent; color: #1F6FD1; font-family: inherit; font-size: 16px; cursor: pointer; }
+.ml-subj { margin: 0; font-size: 21px; line-height: 1.25; font-weight: 600; text-wrap: balance; }
+.ml-from { display: flex; align-items: center; gap: 10px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.ml-av { width: 40px; height: 40px; flex: none; border-radius: 50%; border: 1px solid var(--line); background: var(--white); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.ml-av img { width: 26px; height: 26px; object-fit: contain; }
+.ml-from > .ml-who { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 13px; line-height: 1.35; color: var(--slate); }
+.ml-who { overflow-wrap: anywhere; }
+.ml-from b { font-size: 15px; color: var(--ink); }
+.ml-time { font-size: 12.5px; color: var(--slate); white-space: nowrap; }
+.ml-body { padding: 18px 16px 16px; display: flex; flex-direction: column; gap: 14px; border: 1px solid var(--line); border-radius: 12px; font-family: var(--font-page); }
+.ml-logo { width: 64px; height: 63px; object-fit: contain; }
+.ml-body p { margin: 0; font-size: 15px; line-height: 1.5; color: var(--ink); }
+.ml-cta { min-height: 54px; border: 0; border-radius: 999px; padding: 12px 20px; font-family: inherit; font-size: 17px; font-weight: 700; cursor: pointer; background: var(--accent); color: var(--ink); }
+.ml-list { margin: 0; padding: 10px 12px; list-style: none; display: flex; flex-direction: column; gap: 4px; border-radius: 10px; background: var(--mist); font-size: 12.5px; line-height: 1.4; color: var(--slate); }
+.ml-list b { color: var(--ink-2); }
+.ml-foot { margin: 0; padding-top: 10px; border-top: 1px solid var(--line); font-size: 11.5px; line-height: 1.45; color: var(--slate); }
+
+/* ---------- Merkliste als persönlicher Messebericht ---------- */
+.rb-pw { padding: 14px 14px 12px; display: flex; flex-direction: column; gap: 10px; border: 1px solid var(--line); border-radius: 14px; background: var(--white); }
+.rb-pw p { margin: 0; font-size: 14.5px; line-height: 1.45; color: var(--ink); }
+.rb-pw b { color: var(--ink-2); }
+.rb-pw-acts { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; }
+.rb-pw-acts .m-btn { min-height: 44px; padding: 8px 18px; font-size: 15px; }
+.rb-pw-acts .m-textlink { min-height: 44px; font-size: 14.5px; }
+.rb-ok { margin: 0; padding: 10px 12px; display: flex; align-items: center; gap: 8px; border-radius: 10px; background: #E9F4EC; font-size: 14px; line-height: 1.4; font-weight: 700; color: var(--ok); }
+.rb-ok svg { flex: none; }
+.rb-sec { display: flex; flex-direction: column; gap: 8px; padding-top: 6px; }
+.rb-sec + .rb-sec { margin-top: 4px; padding-top: 14px; border-top: 1px solid var(--line); }
+.rb-head { display: flex; align-items: center; gap: 12px; }
+.rb-logo { width: 48px; height: 48px; flex: none; border-radius: 10px; border: 1px solid var(--line); background: var(--white); display: flex; align-items: center; justify-content: center; overflow: hidden; font-size: 15px; font-weight: 800; color: var(--ink-2); }
+.rb-logo img { width: 44px; height: 28px; object-fit: cover; }
+.rb-logo--ex { background: var(--mist); }
+.rb-name { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.rb-name button, .rb-name strong { padding: 0; border: 0; background: transparent; font-family: inherit; font-size: 17px; line-height: 1.25; font-weight: 800; color: var(--ink); text-align: left; cursor: pointer; }
+.rb-name strong { cursor: default; }
+.rb-name button:hover { text-decoration: underline; }
+.rb-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; font-size: 12.5px; color: var(--slate); }
+.rb-tag { padding: 1px 7px; border: 1px dashed var(--grey); border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: .04em; color: var(--slate); }
+.rb-sec .sv-group h2 { margin-top: 2px; }
+.rb-sec .sv-item { box-shadow: none; }
+/* Merkliste herunterladen */
+.dl-btn { align-self: flex-start; min-height: 44px; padding: 6px 16px 6px 12px; display: inline-flex; align-items: center; gap: 8px; border: 2px solid var(--ink-2); border-radius: 999px; background: var(--white); color: var(--ink-2); font-family: inherit; font-size: 14.5px; font-weight: 700; cursor: pointer; box-shadow: none; }
+.dl-btn:hover { background: var(--mist); }
+.dl-rows { display: flex; flex-direction: column; gap: 10px; }
+.dl-row { width: 100%; min-height: 64px; padding: 10px 14px; display: flex; align-items: center; gap: 14px; text-align: left; font-family: inherit; font-size: 16px; line-height: 1.25; font-weight: 700; color: var(--ink); background: var(--white); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 2px 12px rgba(0, 0, 0, .06); cursor: pointer; }
+.dl-row:hover { border-color: var(--grey); background: var(--mist); }
+.dl-row .m-ico { width: 40px; height: 40px; }
+.dl-row span:last-child { flex: 1; min-width: 0; }
+.m-sheet .dl-cancel { align-self: center; }
+/* Merkliste ruhiger (7.12.): Download als Symbol, Filter-Chips, flache Zeilen, Konto-Leiste am Ende */
+.rb-titlerow { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.rb-titlerow h1 { flex: 1; min-width: 0; }
+.dl-ico { width: 40px; height: 40px; flex: none; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: var(--white); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.dl-ico:hover { background: var(--mist); }
+.rb-chips { display: flex; gap: 6px; overflow-x: auto; padding: 3px 2px; scrollbar-width: none; overscroll-behavior-x: contain; }
+.rb-chips::-webkit-scrollbar { display: none; }
+.rb-chip { flex: none; min-height: 34px; padding: 4px 12px; display: inline-flex; align-items: center; gap: 5px; border: 1px solid var(--line); border-radius: 999px; background: var(--white); color: var(--ink-2); font-family: inherit; font-size: 13.5px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+.rb-chip small { font-size: 11.5px; font-weight: 700; color: var(--slate); font-variant-numeric: tabular-nums; }
+.rb-chip:hover { background: var(--mist); }
+.rb-chip[aria-pressed="true"] { background: var(--ink-2); border-color: var(--ink-2); color: var(--white); }
+.rb-chip[aria-pressed="true"] small { color: var(--line); }
+.rb-sec .rb-logo { width: 44px; height: 44px; }
+.rb-rows { margin: 0; padding: 0; list-style: none; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.rb-row { display: flex; align-items: center; gap: 8px; min-height: 50px; padding: 0 4px 0 10px; }
+.rb-row + .rb-row { border-top: 1px solid var(--line); }
+.rb-kind { flex: none; width: 64px; padding: 3px 0; border-radius: 6px; background: var(--mist); font-size: 11px; line-height: 1.2; font-weight: 700; color: var(--slate); text-align: center; }
+.rb-link { flex: 1; min-width: 0; min-height: 48px; padding: 4px 2px; display: flex; align-items: center; justify-content: space-between; gap: 8px; border: 0; background: transparent; text-align: left; font-family: inherit; font-size: 14px; line-height: 1.3; font-weight: 700; color: var(--ink); cursor: pointer; }
+.rb-link span { min-width: 0; overflow-wrap: anywhere; }
+.rb-link:hover span { text-decoration: underline; }
+.rb-link svg { flex: none; }
+.rb-acct { margin: 6px 0 0; padding: 4px 4px 4px 12px; display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--white); font-size: 12.5px; line-height: 1.35; color: var(--slate); }
+.rb-acct svg { flex: none; }
+.rb-acct span { flex: 1; min-width: 0; }
+.rb-acct-link { flex: none; min-height: 40px; padding: 4px 8px; border: 0; background: transparent; font-family: inherit; font-size: 13px; font-weight: 700; color: var(--ink-2); text-decoration: underline; white-space: nowrap; cursor: pointer; }
+.rb-acct--ok { padding: 10px 12px; border-color: #E9F4EC; background: #E9F4EC; font-weight: 700; color: var(--ok); }
+.ml-body .ml-dl { margin: 0; font-size: 13px; line-height: 1.4; color: var(--slate); }
+/* Schritt 3: Hinweis auf die Erinnerung, Posteingang, Erinnerungs-Mail nach der Messe */
+.ml-body .ml-later { font-size: 13px; line-height: 1.45; color: var(--slate); }
+.ml-ibx-title { margin: 2px 0 0; font-size: 30px; line-height: 1.15; font-weight: 700; color: var(--ink); }
+.ml-ibx { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.ml-ibx li { border-bottom: 1px solid var(--line); }
+.ml-ibx-row { width: 100%; padding: 12px 2px 12px 0; display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 12px; align-items: start; border: 0; background: transparent; text-align: left; font-family: inherit; color: var(--ink); cursor: pointer; }
+.ml-ibx-row:hover { background: var(--mist); }
+.ml-ibx-txt { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ml-ibx-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.ml-ibx-top b { font-size: 15px; color: var(--ink); }
+.ml-ibx-top span { flex: none; font-size: 12.5px; color: var(--slate); font-variant-numeric: tabular-nums; }
+.ml-ibx-subj { font-size: 14.5px; line-height: 1.3; font-weight: 600; color: var(--ink); }
+.ml-ibx-prev { font-size: 13.5px; line-height: 1.4; color: var(--slate); }
+.ml-ibx-tag { align-self: flex-start; margin-top: 4px; padding: 1px 8px; border-radius: 999px; background: var(--mist); font-size: 11.5px; font-weight: 600; color: var(--ink-2); }
+.ml-ex { display: flex; flex-direction: column; gap: 8px; }
+.ml-ex + .ml-ex { padding-top: 12px; border-top: 1px solid var(--line); }
+.ml-ex-head { display: flex; align-items: center; gap: 10px; }
+.ml-ex-head .rb-logo { width: 40px; height: 40px; font-size: 13px; }
+.ml-ex-head .rb-logo img { width: 36px; height: 23px; }
+.ml-ex-name { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 12.5px; line-height: 1.35; color: var(--slate); }
+.ml-ex-name b { font-size: 15.5px; line-height: 1.3; font-weight: 800; color: var(--ink); }
+.ml-rows { margin: 0; padding: 0; list-style: none; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.ml-rows li { display: flex; align-items: center; gap: 10px; min-height: 42px; padding: 8px 10px; font-size: 13.5px; line-height: 1.3; font-weight: 700; color: var(--ink); }
+.ml-rows li + li { border-top: 1px solid var(--line); }
+.ml-rows li span:last-child { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.ml-foot .ml-dl-link { min-height: 0; padding: 0; font-size: inherit; line-height: inherit; font-weight: 600; color: var(--slate); }
+.ml-dl-link { min-height: 32px; padding: 4px 2px; border: 0; background: transparent; font-family: inherit; font-size: 13px; font-weight: 700; color: var(--ink-2); text-decoration: underline; cursor: pointer; }
+/* ---------- Notiz je Aussteller (7.12., Vorlage „Notiz in der Merkliste“) ---------- */
+.nt { margin: 0; }
+.nt-add { min-height: 40px; padding: 0 4px 0 2px; display: inline-flex; align-items: center; gap: 6px; border: 0; background: transparent; font-family: inherit; font-size: 12.5px; font-weight: 400; color: var(--slate); cursor: pointer; }
+.nt-add u { text-underline-offset: 2px; }
+.nt-add:hover { color: var(--ink); }
+.nt-edit { display: flex; flex-direction: column; gap: 6px; padding-top: 2px; }
+.nt-field { position: relative; }
+.nt-field textarea { display: block; width: 100%; min-height: 96px; resize: none; overflow: hidden; padding: 8px 60px 8px 10px; border: 1px solid var(--field); border-radius: 12px; background: var(--white); font-family: inherit; font-size: 14px; line-height: 1.35; color: var(--ink); }
+.nt-field textarea::placeholder { color: var(--grey); }
+.nt-mic { position: absolute; right: 8px; top: 8px; width: 34px; height: 34px; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: var(--white); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.nt-mic:hover { background: var(--mist); }
+.nt-mic[aria-pressed="true"] { background: var(--ink-2); border-color: var(--ink-2); }
+.nt-level { position: absolute; right: 48px; pointer-events: none; top: 17px; display: flex; align-items: center; gap: 2px; height: 16px; }
+.nt-level i { display: block; width: 3px; height: 13px; border-radius: 2px; background: var(--ink-2); transform-origin: center; animation: nt-lv 1.6s ease-in-out infinite; }
+.nt-level i:nth-child(1) { transform: scaleY(.46); animation-delay: -.4s; } .nt-level i:nth-child(2) { animation-delay: 0s; } .nt-level i:nth-child(3) { transform: scaleY(.62); animation-delay: -.9s; }
+@keyframes nt-lv { 0%, 100% { transform: scaleY(.45); } 50% { transform: scaleY(1); } }
+@media (prefers-reduced-motion: reduce) { .nt-level i { animation: none; } }
+.nt-rec { margin: 0; display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--slate); }
+.nt-rec b { width: 7px; height: 7px; border-radius: 50%; background: var(--brand-red); }
+.nt-acts { display: flex; align-items: center; justify-content: flex-end; gap: 4px; }
+.nt-cancel { min-height: 36px; padding: 4px 10px; border: 0; background: transparent; font-family: inherit; font-size: 13px; font-weight: 700; color: var(--ink-2); text-decoration: underline; cursor: pointer; }
+.nt-save { min-height: 36px; padding: 6px 16px; border: 0; border-radius: 999px; background: var(--accent); font-family: inherit; font-size: 13px; font-weight: 700; color: var(--ink); cursor: pointer; }
+.nt-done { margin-top: 2px; padding: 8px 0 0 2px; border-top: 1px solid var(--line); }
+.nx { display: grid; grid-template-columns: 16px minmax(0, 1fr) 30px; column-gap: 8px; align-items: start; }
+.nx-ico { grid-column: 1; grid-row: 1; margin-top: 2px; display: block; }
+.nx-text { grid-column: 2; grid-row: 1; min-width: 0; font-size: 13.5px; line-height: 1.4; color: var(--ink); overflow-wrap: anywhere; white-space: pre-line; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.nx.is-open .nx-text { display: block; -webkit-line-clamp: unset; overflow: visible; }
+.nx-chev { grid-column: 3; grid-row: 1; justify-self: end; width: 30px; height: 28px; margin: -4px -4px 0 0; padding: 0; border: 0; border-radius: 8px; background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.nx-chev[hidden] { display: none !important; }
+.nx-chev:hover { background: var(--mist); }
+.nx-chev svg { display: block; transition: transform .15s; }
+.nx.is-open .nx-chev svg { transform: rotate(180deg); }
+.nx-edit { grid-column: 2; grid-row: 2; justify-self: start; display: none; min-height: 32px; padding: 0; border: 0; background: transparent; font-family: inherit; font-size: 12.5px; color: var(--slate); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.nx.is-open .nx-edit, .nx.is-short .nx-edit { display: block; }
+.nx.is-short { grid-template-columns: 16px minmax(0, 1fr); }
+@media (prefers-reduced-motion: reduce) { .nx-chev svg { transition: none; } }
+/* Notiz: Blatt von unten */
+.nt-sheet { display: flex; flex-direction: column; gap: 12px; }
+.nt-sheet .nt-field textarea { min-height: 120px; font-size: 16px; }
+.nt-sheet .m-note { text-align: center; }
+.ml-note { margin: 0; display: flex; align-items: flex-start; gap: 8px; padding: 0 2px; font-size: 13.5px; line-height: 1.45; color: var(--ink); }
+.ml-note svg { flex: none; margin-top: 2px; }
+.ml-note span { min-width: 0; overflow-wrap: anywhere; white-space: pre-line; }
+/* Runder Notiz-Knopf (Vorschlag E, 7.12.): schwebt unten rechts auf dem Profil und allen Unterseiten; nicht auf Merkliste, E-Mail, Scannen und nicht bei offenem Blatt */
+.nfab { position: absolute; right: 16px; bottom: 36px; z-index: 4; width: 52px; height: 52px; padding: 0; border: 0; border-radius: 50%; background: var(--ink); display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 3px rgba(14, 30, 47, .3), 0 4px 12px rgba(14, 30, 47, .28); cursor: pointer; }
+.nfab[hidden], .nfab-dot[hidden] { display: none !important; }
+.nfab:hover { background: var(--ink-2); }
+.nfab svg { display: block; }
+.nfab-dot { position: absolute; top: 1px; right: 1px; width: 15px; height: 15px; border-radius: 50%; background: var(--accent); border: 2.5px solid var(--white); box-sizing: border-box; }
+.screen.has-fab .scroller > .m { padding-bottom: 84px; }
+.screen.has-fab .toast { max-width: calc(100% - 152px); }
+@media (max-width: 699px) {
+  .nfab { position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(24px + env(safe-area-inset-bottom, 0px)); z-index: 13; }
+  .slot.is-off .nfab { display: none; }
+  .screen.has-fab .scroller > .m { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+}
+</style>
+
+<header class="pv-bar" aria-label="Vorschau-Steuerung">
+  <div class="pv-label"><span class="pv-tag">Vorschau</span><span class="pv-name">Klickdummy Messebeutel</span><span class="pv-hint">Inhalte aus Michaels Vorlage, nichts wird gesendet</span></div>
+  <div class="pv-controls">
+    <div class="pv-seg" role="group" aria-label="Profil wählen">
+      <button type="button" id="pv-basic-vorschau" data-tier="basic-vorschau" aria-label="Basic mit Vorschau auf Premium" aria-pressed="true"><span class="lg">Basic mit Vorschau auf Premium</span><span class="sm">Basic + Vorschau</span></button>
+      <button type="button" id="pv-basic" hidden data-tier="basic" aria-label="Basic ohne Premium" aria-pressed="false"><span class="lg">Basic ohne Premium</span><span class="sm">Basic</span></button>
+      <button type="button" id="pv-premium" data-tier="premium" aria-label="Premium" aria-pressed="false">Premium</button>
+    </div>
+    <div class="pv-flow" role="group" aria-label="Ablauf">
+      <span class="pv-flow-lab">Ablauf</span>
+      <div class="pv-seg pv-seg--flow">
+        <button type="button" data-step="1" aria-label="1 Scannen" aria-pressed="false"><span class="n">1</span><span class="t">Scannen</span></button>
+        <button type="button" data-step="2" aria-label="2 Profil" aria-pressed="true"><span class="n">2</span><span class="t">Profil</span></button>
+        <button type="button" data-step="3" aria-label="3 E-Mail" aria-pressed="false"><span class="n">3</span><span class="t">E-Mail</span></button>
+        <button type="button" data-step="4" aria-label="4 Merkliste" aria-pressed="false"><span class="n">4</span><span class="t">Merkliste</span></button>
+        <button type="button" data-step="5" aria-label="5 Konto" aria-pressed="false"><span class="n">5</span><span class="t">Konto</span></button>
+      </div>
+    </div>
+    <button type="button" class="pv-reset" id="pv-reset">von vorn</button>
+  </div>
+</header>
+
+<main class="stage" id="stage">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="logo" viewBox="0 0 2015 1989"><path fill-rule="evenodd" clip-rule="evenodd" d="M1856.67 0V1538.67C1733.8 1489.63 1610.84 1440.58 1487.77 1391.92C1474.31 1386.62 1457.4 1383.76 1443.64 1386.71C1408.94 1394.28 1395.38 1428.49 1410.22 1465.84C1448.46 1561.97 1486.89 1658.49 1525.52 1755.31H1V0H1856.67ZM402.72 1006.22H154.435V299.694H402.72V1006.22ZM473.79 1006.22H788.324C988.646 1006.22 1131.86 873.133 1131.86 663.278C1131.86 403.688 956.013 299.694 726.696 299.694H473.79V1006.22ZM722.074 520.854H737.506C828.134 520.854 883.372 563.021 883.372 662.394C883.372 755.182 819.973 794.501 737.506 794.501H722.074V520.854ZM1406.78 1017.52C1320.68 1017.52 1221.01 993.15 1143.95 952.85L1219.93 753.314L1232.61 763.635C1277.04 799.216 1330.51 828.313 1387.62 828.313C1412.09 828.313 1451.01 817.993 1451.01 786.146C1451.01 757.425 1424.55 752.367 1402.7 748.19C1400.33 747.736 1398 747.29 1395.77 746.826L1345.94 737.49C1249.02 719.698 1167.44 660.624 1167.44 550.045C1167.44 382.259 1315.17 288.587 1463.79 288.587C1541.74 288.587 1613.39 308.246 1680.43 350.412L1613.39 531.272C1570.83 501.292 1522.77 477.898 1469.3 477.898C1447.57 477.898 1415.83 486.253 1415.83 515.35C1415.83 538.714 1440.21 544.238 1459.02 548.496C1461.33 549.024 1463.57 549.527 1465.66 550.045L1521.88 563.119C1627.05 587.497 1703.13 645.586 1703.13 765.502C1703.13 934.174 1554.51 1017.52 1406.78 1017.52ZM1909.15 1988.56C1907.36 1987.23 1905.5 1985.96 1903.65 1984.68C1899.33 1981.71 1895.01 1978.74 1891.37 1975.09C1852.22 1936.28 1813.29 1897.26 1774.33 1858.21C1767.8 1851.66 1761.27 1845.11 1754.74 1838.56C1753.5 1837.33 1752.57 1835.79 1751.45 1833.95L1751.44 1833.94L1751.44 1833.94L1751.42 1833.91C1751.15 1833.45 1750.85 1832.97 1750.54 1832.47C1750.23 1831.97 1749.89 1831.44 1749.53 1830.9C1748.59 1832.46 1747.79 1833.76 1747.1 1834.9C1745.7 1837.2 1744.72 1838.82 1743.73 1840.53C1742.55 1842.58 1741.37 1844.62 1740.19 1846.67L1736.73 1852.67L1731.68 1861.42C1717.34 1886.3 1703 1911.16 1688.49 1935.97C1678.66 1952.78 1659.1 1956.12 1647.01 1942.85C1644.16 1939.71 1642 1935.68 1640.42 1931.65C1578.2 1775.85 1516.08 1620.16 1454.06 1464.27C1447.18 1446.96 1453.47 1431.14 1469.59 1427.6C1475.98 1426.23 1483.74 1427.5 1490.03 1429.96C1548.5 1453.03 1606.8 1476.31 1665.14 1499.6L1665.2 1499.63C1685.41 1507.7 1705.62 1515.77 1725.84 1523.83C1757.64 1536.52 1789.44 1549.2 1821.23 1561.88L1821.63 1562.04C1866.26 1579.83 1910.87 1597.62 1955.45 1615.44C1970.59 1621.44 1976.58 1630.28 1975.11 1644.04C1974.03 1654.07 1967.54 1659.97 1959.48 1664.69C1943.75 1673.73 1928.04 1682.8 1912.34 1691.87C1896.64 1700.94 1880.94 1710 1865.22 1719.04C1862.76 1720.51 1860.3 1721.99 1857.26 1723.76C1858.14 1724.68 1858.95 1725.55 1859.72 1726.37C1860.92 1727.64 1862.02 1728.82 1863.16 1729.95C1886.23 1753.03 1909.33 1776.1 1932.43 1799.18C1955.58 1822.3 1978.72 1845.42 2001.84 1868.54C2017.38 1884.08 2017.38 1897.05 2001.95 1912.48C1997.04 1917.39 1992.14 1922.3 1987.24 1927.21C1972.5 1941.98 1957.77 1956.75 1942.87 1971.36C1938.38 1975.78 1933.38 1979.7 1928.39 1983.62C1926.39 1985.19 1924.39 1986.76 1922.43 1988.36C1917.9 1988.56 1913.58 1988.56 1909.15 1988.56ZM1252.07 1437.63C1237.13 1437.14 1226.71 1442.25 1220.81 1456.11C1220.81 1460.33 1220.81 1464.56 1220.71 1468.79C1227 1482.94 1238.21 1487.27 1253.05 1486.87C1265.61 1486.52 1278.17 1486.59 1290.74 1486.66C1299.11 1486.71 1307.49 1486.75 1315.86 1486.68C1320.58 1486.58 1325.4 1486.09 1329.72 1484.61C1340.92 1480.68 1347.02 1469.08 1344.86 1457.39C1342.89 1446.57 1332.97 1438.02 1321.27 1437.92C1311.85 1437.8 1302.44 1437.86 1293.03 1437.92C1279.36 1438.01 1265.7 1438.1 1252.07 1437.63ZM1455.24 1265.61V1230.33C1455.34 1214.6 1464.97 1203.69 1478.93 1203.4C1493.57 1203.1 1503.8 1213.42 1504.09 1229.54C1504.3 1244.63 1504.26 1259.72 1504.22 1274.84C1504.21 1280.9 1504.19 1286.97 1504.19 1293.04C1504.19 1297.76 1504.19 1302.48 1503.5 1307.1C1501.54 1320.27 1491.12 1328.33 1477.65 1327.64C1465.85 1326.95 1455.93 1316.92 1455.53 1304.34C1455.21 1295.76 1455.23 1287.18 1455.25 1278.57V1278.57V1278.54C1455.26 1274.24 1455.27 1269.93 1455.24 1265.61ZM1363.39 1375.48C1365.28 1376.3 1367.16 1377.13 1368.94 1378.06C1380.24 1376 1388.01 1371.18 1391.74 1361.65C1395.77 1351.52 1393.71 1342.18 1386.04 1334.42C1368.74 1316.93 1351.35 1299.43 1333.75 1282.13C1323.23 1271.81 1308 1271.81 1298.46 1281.54C1289.03 1291.17 1289.13 1306.02 1299.25 1316.34C1316.74 1334.12 1334.24 1351.82 1352.23 1369.02C1355.25 1371.91 1359.32 1373.69 1363.39 1375.48ZM1280.35 1614.54C1281.67 1611.32 1283.4 1607.13 1286.27 1604.04C1303.77 1585.66 1321.76 1567.77 1339.94 1550.08C1350.36 1539.95 1365.1 1540.25 1374.64 1550.17C1383.78 1559.61 1383.88 1574.35 1374.05 1584.48C1356.26 1602.66 1338.27 1620.55 1320.19 1638.25C1312.52 1645.71 1303.18 1647.09 1293.45 1642.77C1284.31 1638.74 1279.79 1631.07 1278.9 1617.8C1279.35 1616.96 1279.82 1615.83 1280.35 1614.54ZM1562.77 1350.35C1567.2 1359.39 1574.77 1363.81 1588.03 1364.1C1588.84 1363.67 1589.94 1363.24 1591.2 1362.73C1594.28 1361.52 1598.31 1359.91 1601.3 1357.13C1619.78 1339.43 1637.87 1321.25 1655.76 1302.87C1665.2 1293.04 1664.8 1278.49 1655.76 1269.15C1646.32 1259.52 1631.87 1259.23 1621.55 1268.66C1617.12 1272.74 1612.89 1277.02 1608.69 1281.29L1608.68 1281.29C1607.11 1282.89 1605.53 1284.48 1603.96 1286.06C1600.63 1289.39 1597.28 1292.71 1593.94 1296.02C1584.75 1305.14 1575.57 1314.24 1566.71 1323.61C1559.43 1331.37 1558.05 1340.61 1562.77 1350.35ZM321.631 1259.23C321.631 1234.56 313.767 1214.01 298.041 1197.79C282.314 1181.58 261.869 1173.42 236.804 1173.42C211.936 1173.42 191.688 1181.58 176.256 1197.79C160.726 1214.01 152.961 1234.56 152.961 1259.23V1295.59C152.961 1320.37 160.726 1340.91 176.256 1357.13C191.786 1373.34 212.034 1381.41 237.099 1381.41C262.164 1381.41 282.51 1373.34 298.139 1357.13C313.767 1341.01 321.631 1320.46 321.631 1295.59V1259.23ZM281.232 1295.59C281.232 1311.62 277.301 1324.69 269.536 1334.72C261.771 1344.84 250.958 1349.85 237.099 1349.85C223.338 1349.85 212.526 1344.84 204.859 1334.72C197.192 1324.59 193.359 1311.62 193.359 1295.59V1258.93C193.359 1243.2 197.192 1230.33 204.859 1220.21C212.526 1210.08 223.141 1205.07 236.902 1205.07C250.762 1205.07 261.672 1210.08 269.536 1220.21C277.399 1230.33 281.331 1243.2 281.331 1258.93V1295.59H281.232ZM525.686 1176.37H485.191V1312.4L484.402 1312.5L402.919 1176.27H362.424V1378.36H402.919V1242.12L403.704 1242.03L485.191 1378.36H525.686V1176.37ZM611.888 1176.37H571.393V1378.45H702.415V1347.4H611.888V1176.37ZM781.248 1176.37H740.75V1378.45H781.248V1176.37ZM993.166 1176.37H952.768V1312.4L951.882 1312.5L870.399 1176.27H829.9V1378.36H870.399V1242.12L871.184 1242.03L952.671 1378.36H993.166V1176.37ZM1154.46 1258.44H1079.47V1207.62H1168.32V1176.37H1038.97V1378.45H1168.62V1347.4H1079.47V1289.6H1154.46V1258.44ZM159.153 1092.51C156.649 1092.51 154.619 1094.54 154.619 1097.04C154.619 1099.55 156.649 1101.58 159.153 1101.58H1162.23C1164.73 1101.58 1166.76 1099.55 1166.76 1097.04C1166.76 1094.54 1164.73 1092.51 1162.23 1092.51H159.153Z"/></symbol></defs></svg>
+<div class="scene" aria-hidden="true"><div class="scene-sharp"><i></i></div></div>
+  <section class="slot" id="slot-lock" data-phone="lock" aria-label="Basic mit Vorschau auf Premium">
+    <div class="phone-box"><div class="phone"><div class="screen" data-screen></div></div></div>
+  </section>
+  <section class="slot" id="slot-msb" data-phone="msb" aria-label="Basic ohne Premium">
+    <div class="phone-box"><div class="phone"><div class="screen" data-screen></div></div></div>
+  </section>
+  <section class="slot" id="slot-premium" data-phone="premium" aria-label="Premium">
+    <div class="phone-box"><div class="phone"><div class="screen" data-screen></div></div></div>
+  </section>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  var IMG = { logo: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAMAAAAKE/YAAAAABGdBTUEAALGPC/xhBQAAACBjSFJNAAB6JgAAgIQAAPoAAACA6AAAdTAAAOpgAAA6mAAAF3CculE8AAAC6FBMVEXVGDDXJjzYJz7XJTvVGjLZMEXdQ1bhV2nkanrnfYrrj5ruo6zxsrrzv8X1ytD41tr64uX88PH++Pn////++vv87O754OP20NX0wcjyusHupK3slaDphZHmdIPjZHTgVGbdQ1faMkjWHjbcPVHiXm/nfYvsmaPxsbn1ys/65ef++/z87e/419vvqbLrkZ3ne4jiXW7cQFTXIzrWHzbiYHHogY7uoqv0wsn64+b//f387vD30dbxtLzlbn3eSl3YJj3WIDfeR1rlcYDtmqT//v776+30xcvkbHvWHDPVGTHbN0zqiZXxs7v53eD//P399vf42NzzvMP1xsz76uz+9/j2zdLuoavbOk/98/T76Ov31drzwMbwrLTun6nrkp7phJHmdoTkannfUWPdRFjYKD/bOEzeSFvhWGrkaXjneYfzvcT98vT309ftmqXiYXLYKkDjYnP88fL31NjyucDqjprjZ3fcPlLYK0HcP1PhWWrlc4HqjJjvqLH0w8n65ujtnafjZXXZLUPWHTTofozxtbz76ez42t7vpa/qi5flb37gVmfcPFDdRVnjaHfxr7j30tbrkJzeS13XJDvhWmvrkJv2ztPwrrflcH/fUGLZMEbVGzLrk57XITjgV2j2zNL429/ytr3eSVzslqH1yc7vp7DgU2X1x83yt7/jZnbeTF7ph5PYKT/WHTX++vrZL0TjY3PxsLjcQVXtm6b99fbgUmTZLkP75+rqjZn2z9T0wMfvpK7of43fTmHtnKfkbXzdRln53N/ka3v31NnaNEnbO1DbOU3qipbyt7787/DXIjnogo/ph5TwrbbmdYTmeIbzvsX99PX98fPiX2/1yM3piJXaNkv++fn75+n53+PsmKLphpLogI30xMrneoj2y9Hmd4XlcoDZLELwqrPaNUraMUfzu8LiYHDvpq/sl6LfTWD65Ofwq7TdQlX42d3bOk7hW2zslJ/64eTnfInaM0j53eHmc4LuoKrgVWZ74vsXAAAAAWJLR0QTDLtclgAAAAlwSFlzAAAFMAAABTABZarKtgAAAAd0SU1FB+cJGw8BBra54DwAAAa3SURBVHja7ZppWBNHGICHGECuCkQCCiuH3IfKIaBRQIEKWEEERdESq+ABFRAFwQtEiwgeqCgYULBFvIrgUREPUlFLKVbrgbVVq/WqrbXY+293ZxNJQgiELKGPz/f+yZfNft++zM7szuyCEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA3aLBYrEG9LeEYtiaWtoDdXT19A3eGWRoZMyRYLCRCXeQqdkQ/aHmFsQwSytrm/6WtRlua2fv4OjkzFECF1cDtxEjR7l7qNvW091rtLeP7xhlZDsxljduxHg/fzXoBkyYGOjjFKSSrTTB7wZOcg/pI93QMK/J700J7/LgES5cLncqj8fzMTOL1NfXH2dmNo3Hm8rlRhl1f0aip88gJjDb3UNjBgY6zpQ5jvOs2Nlz3o/jz/1g1Lz5YfEK28o/YcHCRYsn27slTk3q2nzwh0uSUxgRtk6N81kqMYzSluktH5k+L2NFbwsOyMxauWr1mrXyxYNcs3PWqeKb67d+w0d0LeM8g435mwoKAxhpCIzH5i2rtm6LkGceW7Sd3ZuSO3YWT6MKuuzarVtSuieUOVlpBIVbygyi5AzP1anKNVD53hH7nAdXVMaN36+OCxKJZvLHn0TLeidVHehxe/tXVxzUPTQ8Vz26HeQePuIjK+60uYfJgh3q1u3AM0yG8v5zAYCuYIWFHVXj4bRzJLHV+lTpCjb5U2rwfe6YEkmCWk0VpGNlLkDGkXuVrFAnTt3T4xQNHV/OcQalSZYrVYBFzwmdjYx62tIxJ06SCQxLcw4pU+AUfWf7rOcZp3GG6tLOPIpgkfQ2/EtIVv3Bat6ZhrPnMkVtirv9eRS63+KC25JG6u7PFgrn4pTPyZsEnrjuuDjDMc+Q23Qw7pQAZ13CWZcRuvLF1mbz+QlCoQnOSBcKlfhD5Ul/iePc3bR0OLm0C7EL7mj6poXUz1Y4jtSuoDfOnIhQi+QJIvt0eZHEjM7pIjUFa8TxV+Un8Cphi75EAp8JaZQlqrYOeayR7jH15K9aOIp6s8IN8pKVZk2XzvJmi6VbDegtwquMSxN0sZoA5IADl/pRll+b4rAEoeOyfT9WVjoRf/pe88tMvY5DHbG0+ARorGZO+iRBcs1etNoyQ9vx5zeF1B7sDVRs4oHcRceatWyfKDoakpNTj6O1ZH4LPSaXWuPCVVR8Q0MkLSIYlRIEvZ6pJwgt1aSluYns8eetAsw5/MULZdC/JpKzMnr0cagRakn3eqpWNg4d6fvUbfwlXSwdrNPmyZp7ltqtCW9g+JIXiETnWYpsNJwO3MkswR0caklLG3TOmiGSDrLqOGQfSIcT5FbHzoevRJfxpzNeOayVJy0nq1kknSZxSKakI/gk9NjhDCO3NuPoW54EeiiG3hV1KY07P+eumQTfiaSv94E0vnq00RczpxaEvseRg/SuV7qTpjv/EOksWjqyk7QfM9JIdOEvJm9j9FPRe9RNLaGSarL7D1BCd9LH6KtPWQAZb/4Bn5+HcqR34S37LPi1TEhPoKVrYhC6R4fcq1UN9JiL0kRt3UmjR/Tzv7ENQ9Lop2S+P8qRbhZ3+MdMSKNquthsMhxdIzWgYsnJw5NupVGj9AOxW9byuscjZqVtRdVsqV7hbSIuPubMSmoy9NSI4rQiabRCt0KcFfHsOTX3SOZS/CRxSPaLaBWlFSDIzLFrLeITexWupALwY4CnHRtSDiwiHhDPrRSsgQIuHy44JWzz7ANpAACAt4MUngy7Vyb0hwc7wau17uee7n3cvNNLnF+ujlygvqfsNu61R16eOekybnGGMn+k5caoTnP2aMfsR8K+fbMd4H5zfXbi3XByDtas86vy74rY+3XTOi82OM6ucyxSM5lWb8nQnrjK7Rb9eCno1dDxv/W+lnXJY1+OPMK51wMftmdqqKaaq2mV1Xjb+5lrx2vK4Gf57fGqN8KTxioupytmvjLYmF/Svj0mRdCzajYrEoSWycTkCw7VeWOlayXdfz3skuq+b3haWxw5i6OYG7+bzq7Te1FWxuefI4hJ+EnBJoL4g89vLSt7redW6cO7a3JHfq7hsqL0wl697ewO1nmdl69U+1+JziTxXuoUMPM6vGv8D5eUVebVqG5r7FppTlha97GuJII/Sxvz3ab9FdELW5emDa//PmDdZ6+tu8ejsHSRXfE/dQ08wyRFptFOppGPX4y+WHrl/7YgaYkPyxT+206NQIImPSdn53mrsHi1v7EGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB4S/gPw4BXD7C2ZLgAAAAldEVYdGRhdGU6Y3JlYXRlADIwMjMtMDktMjdUMTU6MDE6MDYrMDA6MDDOUDK8AAAAJXRFWHRkYXRlOm1vZGlmeQAyMDIzLTA5LTI3VDE1OjAxOjA2KzAwOjAwvw2KAAAAABl0RVh0U29mdHdhcmUAd3d3Lmlua3NjYXBlLm9yZ5vuPBoAAABXelRYdFJhdyBwcm9maWxlIHR5cGUgaXB0YwAAeJzj8gwIcVYoKMpPy8xJ5VIAAyMLLmMLEyMTS5MUAxMgRIA0w2QDI7NUIMvY1MjEzMQcxAfLgEigSi4A6hcRdPJCNZUAAAAASUVORK5CYII=", ids2027: "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjYiIGhlaWdodD0iMjYiIHZpZXdCb3g9IjIgLTEgMjYgMjYiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHg9IjIiIHk9Ii0xIiB3aWR0aD0iMjYiIGhlaWdodD0iMjYiIGZpbGw9IiMwMDZFQjkiLz4KPHBhdGggZD0iTTQuMjQyMTkgMTEuOTc2MVYxMi43Mjk4SDE1LjYyOThMMTYuOTMyMSAxMi41ODExSDIxLjgzMzdMMjEuNjQ5MSAxMi4xNzZIMTYuOTMyMUwxNS42ODEgMTEuOTc2MUg0LjI0MjE5WiIgZmlsbD0id2hpdGUiLz4KPHBhdGggZD0iTTIyLjA4NTcgMTIuMDkzOUMyMi4wNzAzIDExLjk5MTQgMjIuMDY1MiAxMS44MjIyIDIyLjEzNyAxMS42Mzc2QzIyLjE4ODIgMTEuNTA0MyAyMi4yODA1IDExLjM4NjQgMjIuNDkwNyAxMS4yMTcyQzIyLjY3MDIgMTEuMDc4OCAyMi45Njc2IDEwLjg3MzcgMjMuNDEzNiAxMC43MzAxQzIzLjU4MjggMTAuNjYzNSAyNC4zMTA5IDEwLjM5NjggMjUuMDEzMyAxMC43NDU1QzI1LjAxMzMgMTAuNzQ1NSAyNS4wMTMzIDEwLjc0NTUgMjUuMDE4NSAxMC43NDU1QzI1LjM2MiAxMC45MTk4IDI1LjU2NzEgMTEuMDIyNCAyNS40MDgxIDExLjYxMkMyNS4zODc2IDExLjY5NCAyNS4yNjk3IDExLjg0MjcgMjUuMjEzMyAxMS45MTk2QzI0Ljg5MDMgMTIuMzg2MiAyNC4zOTMgMTIuNDg4OCAyNC4yOTA0IDEyLjUwOTNDMjQuMDkwNCAxMi41NTU0IDIzLjM1MjEgMTIuNzE0MyAyMi43OTMzIDEyLjY0MjZDMjIuNjM0MyAxMi42MjIxIDIyLjUwMSAxMi41ODYyIDIyLjM3MjggMTIuNDg4N0MyMi4xOTg1IDEyLjM2MDYgMjIuMTIxNiAxMi4xODExIDIyLjA4NTcgMTIuMDgzN1YxMi4wOTM5WiIgZmlsbD0id2hpdGUiLz4KPHBhdGggZD0iTTQuMjQyMTkgMTEuNDU4MUg3LjY5MjgyVjEuNjQ0NTNINC4yNDIxOVYxMS40NTgxWiIgZmlsbD0id2hpdGUiLz4KPHBhdGggZD0iTTEyLjE4OTkgMS42NDQ1M0g4LjY3NzczVjExLjQ1ODFIMTMuMDQ2MUMxNS44MzAyIDExLjQ1ODEgMTcuODE5NiA5LjYwNzEyIDE3LjgxOTYgNi42OTQ4NUMxNy44MTk2IDMuMDkwNDEgMTUuMzc5IDEuNjQ0NTMgMTIuMTk1IDEuNjQ0NTNIMTIuMTg5OVpNMTIuMzM4NiA4LjUxNTAySDEyLjEyMzJWNC43MTU3NEgxMi4zMzg2QzEzLjU5NDggNC43MTU3NCAxNC4zNjM4IDUuMzAwMjUgMTQuMzYzOCA2LjY3OTQ3QzE0LjM2MzggNy45NjY0MSAxMy40ODIgOC41MTUwMiAxMi4zMzg2IDguNTE1MDJaIiBmaWxsPSJ3aGl0ZSIvPgo8cGF0aCBkPSJNMjUuNzU2OCA4LjExNDg2QzI1Ljc1NjggOS4wNTMxNSAyNS40MjM1IDkuODAxNzIgMjQuODk1NCAxMC4zNjU3QzI0LjY5MDMgMTAuMjk5MSAyNC40Njk4IDEwLjI2MzIgMjQuMjQ0MiAxMC4yNjMyQzIzLjk0MTcgMTAuMjYzMiAyMy42MTM2IDEwLjMyNDcgMjMuMzE2MiAxMC40NDI2QzIyLjkzNjggMTAuNTY1NyAyMi41OTg0IDEwLjc1MDMgMjIuMzA2MSAxMC45NzU5QzIyLjA3MDMgMTEuMTYwNCAyMS45MzcgMTEuMzI0NSAyMS44NjAxIDExLjUyNDVDMjEuODQ5OCAxMS41NTUyIDIxLjgzOTYgMTEuNTgwOSAyMS44MjkzIDExLjYxMTZDMjEuNzY3OCAxMS42MTE2IDIxLjcwNjMgMTEuNjExNiAyMS42NDQ3IDExLjYxMTZDMjAuNDUwMSAxMS42MTE2IDE5LjA2NTcgMTEuMjczMiAxNy45OTQxIDEwLjcxNDRMMTkuMDUwNCA3Ljk0MDU0TDE5LjIyNDcgOC4wODQxQzE5LjgzOTkgOC41NzYzMSAyMC41ODM0IDguOTgxMzcgMjEuMzc4MSA4Ljk4MTM3QzIxLjcxNjUgOC45ODEzNyAyMi4yNiA4LjgzNzggMjIuMjYgOC4zOTY4NkMyMi4yNiA3Ljk1NTkyIDIxLjgwODggNy45MTQ5IDIxLjQ5MDkgNy44NDgyNEwyMC43OTg3IDcuNzIwMDZDMTkuNDUwMyA3LjQ3Mzk2IDE4LjMxNzIgNi42NTM2IDE4LjMxNzIgNS4xMTU0M0MxOC4zMTcyIDIuNzgyNTQgMjAuMzY4MSAxLjQ4NTM1IDIyLjQzNDMgMS40ODUzNUMyMy41MTYyIDEuNDg1MzUgMjQuNTEwOSAxLjc1NzA5IDI1LjQ0NCAyLjM0MTZMMjQuNTEwOSA0Ljg1Mzk0QzIzLjkyMTIgNC40Mzg2MyAyMy4yNTQ3IDQuMTEwNDkgMjIuNTExMiA0LjExMDQ5QzIyLjIwODcgNC4xMTA0OSAyMS43Njc4IDQuMjI4NDIgMjEuNzY3OCA0LjYyODM0QzIxLjc2NzggNC45OTIzNyAyMi4xOTMzIDUuMDQzNjUgMjIuNDYgNS4xMTAzTDIzLjIzOTMgNS4yODk3NkMyNC43MDA2IDUuNjI4MTYgMjUuNzU2OCA2LjQzMzEzIDI1Ljc1NjggOC4wOTk0OFY4LjExNDg2WiIgZmlsbD0id2hpdGUiLz4KPHBhdGggZD0iTTIyLjA4NTcgMTIuMDkzOUMyMi4wNzAzIDExLjk5MTQgMjIuMDY1MiAxMS44MjIyIDIyLjEzNyAxMS42Mzc2QzIyLjE4ODIgMTEuNTA0MyAyMi4yODA1IDExLjM4NjQgMjIuNDkwNyAxMS4yMTcyQzIyLjY3MDIgMTEuMDc4OCAyMi45Njc2IDEwLjg3MzcgMjMuNDEzNiAxMC43MzAxQzIzLjU4MjggMTAuNjYzNSAyNC4zMTA5IDEwLjM5NjggMjUuMDEzMyAxMC43NDU1QzI1LjAxMzMgMTAuNzQ1NSAyNS4wMTMzIDEwLjc0NTUgMjUuMDE4NSAxMC43NDU1QzI1LjM2MiAxMC45MTk4IDI1LjU2NzEgMTEuMDIyNCAyNS40MDgxIDExLjYxMkMyNS4zODc2IDExLjY5NCAyNS4yNjk3IDExLjg0MjcgMjUuMjEzMyAxMS45MTk2QzI0Ljg5MDMgMTIuMzg2MiAyNC4zOTMgMTIuNDg4OCAyNC4yOTA0IDEyLjUwOTNDMjQuMDkwNCAxMi41NTU0IDIzLjM1MjEgMTIuNzE0MyAyMi43OTMzIDEyLjY0MjZDMjIuNjM0MyAxMi42MjIxIDIyLjUwMSAxMi41ODYyIDIyLjM3MjggMTIuNDg4N0MyMi4xOTg1IDEyLjM2MDYgMjIuMTIxNiAxMi4xODExIDIyLjA4NTcgMTIuMDgzN1YxMi4wOTM5WiIgZmlsbD0id2hpdGUiLz4KPHBhdGggZD0iTTQuODY5NCAyMi4zOTU1VjIxLjM1NTZDNS42MzE5NyAyMC41NjM0IDYuNTIzMyAxOS41NDMzIDcuMTA3NjEgMTguNzAxNUM3LjM0NTMgMTguMzU0OCA3LjU4Mjk4IDE3LjkyOSA3LjU4Mjk4IDE3LjU0MjhDNy41ODI5OCAxNy4xMzY3IDcuMjc1OTcgMTYuODY5MyA2Ljg2MDAyIDE2Ljg2OTNDNi4zOTQ1NSAxNi44NjkzIDYuMTA3MzUgMTcuMjM1NyA2LjEwNzM1IDE3LjgwMDJMNC43MTA5NCAxNy41NzI1QzQuODAwMDcgMTYuNDMzNiA1Ljc4MDUzIDE1LjcwMDcgNi44Nzk4MyAxNS43MDA3QzcuOTY5MjIgMTUuNzAwNyA5LjAwOTEgMTYuMzU0MyA5LjAwOTEgMTcuNTIyOUM5LjAwOTEgMTguMTc2NiA4LjcyMTkgMTguODEwNCA4LjMzNTY2IDE5LjM1NTFDNy44NjAyOCAyMC4wMTg3IDcuMjg1ODcgMjAuNjQyNiA2Ljc1MTA4IDIxLjIxN0g5LjI4NjRWMjIuMzk1NUg0Ljg2OTRaIiBmaWxsPSJ3aGl0ZSIvPgo8cGF0aCBkPSJNMTIuNDA3OCAxNS43MDA3QzEzLjk4MjUgMTUuNzAwNyAxNC44NjM5IDE2Ljk4ODIgMTQuODYzOSAxOS4xMDc1QzE0Ljg2MzkgMjEuMjI2OSAxMy45ODI1IDIyLjUxNDQgMTIuNDA3OCAyMi41MTQ0QzEwLjgzMzEgMjIuNTE0NCA5Ljk1MTcyIDIxLjIyNjkgOS45NTE3MiAxOS4xMDc1QzkuOTUxNzIgMTYuOTg4MiAxMC44MzMxIDE1LjcwMDcgMTIuNDA3OCAxNS43MDA3Wk0xMi40MDc4IDE2Ljg5OUMxMS43NTQyIDE2Ljg5OSAxMS4zNzc4IDE3LjYyMiAxMS4zNzc4IDE5LjEwNzVDMTEuMzc3OCAyMC41OTMxIDExLjc1NDIgMjEuMzE2IDEyLjQwNzggMjEuMzE2QzEzLjA2MTUgMjEuMzE2IDEzLjQzNzggMjAuNTkzMSAxMy40Mzc4IDE5LjEwNzVDMTMuNDM3OCAxNy42MjIgMTMuMDYxNSAxNi44OTkgMTIuNDA3OCAxNi44OTlaIiBmaWxsPSJ3aGl0ZSIvPgo8cGF0aCBkPSJNMTUuNzIwOCAyMi4zOTU1VjIxLjM1NTZDMTYuNDgzNCAyMC41NjM0IDE3LjM3NDcgMTkuNTQzMyAxNy45NTkgMTguNzAxNUMxOC4xOTY3IDE4LjM1NDggMTguNDM0NCAxNy45MjkgMTguNDM0NCAxNy41NDI4QzE4LjQzNDQgMTcuMTM2NyAxOC4xMjc0IDE2Ljg2OTMgMTcuNzExNCAxNi44NjkzQzE3LjI0NiAxNi44NjkzIDE2Ljk1ODggMTcuMjM1NyAxNi45NTg4IDE3LjgwMDJMMTUuNTYyMyAxNy41NzI1QzE1LjY1MTUgMTYuNDMzNiAxNi42MzE5IDE1LjcwMDcgMTcuNzMxMiAxNS43MDA3QzE4LjgyMDYgMTUuNzAwNyAxOS44NjA1IDE2LjM1NDMgMTkuODYwNSAxNy41MjI5QzE5Ljg2MDUgMTguMTc2NiAxOS41NzMzIDE4LjgxMDQgMTkuMTg3MSAxOS4zNTUxQzE4LjcxMTcgMjAuMDE4NyAxOC4xMzczIDIwLjY0MjYgMTcuNjAyNSAyMS4yMTdIMjAuMTM3OFYyMi4zOTU1SDE1LjcyMDhaIiBmaWxsPSJ3aGl0ZSIvPgo8cGF0aCBkPSJNMjAuNzM0MiAxNS44MTk1SDI1LjI4OThMMjIuOTYwOSAyMi41MTQzSDIxLjYxMDlMMjMuNzEwOSAxNi45OTk3SDIwLjczNDJWMTUuODE5NVoiIGZpbGw9IndoaXRlIi8+Cjwvc3ZnPgo=", idsOnline: "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAwIiBoZWlnaHQ9IjU5MyIgdmlld0JveD0iMCAwIDYwMCA1OTMiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxwYXRoIGZpbGwtcnVsZT0iZXZlbm9kZCIgY2xpcC1ydWxlPSJldmVub2RkIiBkPSJNNTUyLjU1NiAwVjQ1OC4xNjZDNTE1Ljk3MSA0NDMuNTYxIDQ3OS4zNTYgNDI4Ljk1NiA0NDIuNzEyIDQxNC40NjhDNDM4LjcwMiA0MTIuODg4IDQzMy42NjggNDEyLjAzOSA0MjkuNTcxIDQxMi45MTdDNDE5LjIzOSA0MTUuMTcxIDQxNS4yIDQyNS4zNTYgNDE5LjYyIDQzNi40NzhDNDMxLjAwNSA0NjUuMTAyIDQ0Mi40NDkgNDkzLjg0NCA0NTMuOTUxIDUyMi42NzNIMFYwSDU1Mi41NTZaTTExOS42MTkgMjk5LjYySDQ1LjY4NzhWODkuMjM5SDExOS42MTlWMjk5LjYyWk0xNDAuNzgxIDI5OS42MkgyMzQuNDM5QzI5NC4wODggMjk5LjYyIDMzNi43MzIgMjU5Ljk5IDMzNi43MzIgMTk3LjUwMkMzMzYuNzMyIDEyMC4yMDUgMjg0LjM3MSA4OS4yMzkgMjE2LjA4OCA4OS4yMzlIMTQwLjc4MVYyOTkuNjJaTTIxNC43MTIgMTU1LjA5M0gyMTkuMzA3QzI0Ni4yOTMgMTU1LjA5MyAyNjIuNzQxIDE2Ny42NDkgMjYyLjc0MSAxOTcuMjM5QzI2Mi43NDEgMjI0Ljg2OCAyNDMuODYzIDIzNi41NzYgMjE5LjMwNyAyMzYuNTc2SDIxNC43MTJWMTU1LjA5M1pNNDE4LjU5NSAzMDIuOTg1QzM5Mi45NTYgMzAyLjk4NSAzNjMuMjc4IDI5NS43MjcgMzQwLjMzMiAyODMuNzI3TDM2Mi45NTYgMjI0LjMxMkwzNjYuNzMyIDIyNy4zODVDMzc5Ljk2MSAyMzcuOTggMzk1Ljg4MyAyNDYuNjQ0IDQxMi44ODggMjQ2LjY0NEM0MjAuMTc2IDI0Ni42NDQgNDMxLjc2NiAyNDMuNTcxIDQzMS43NjYgMjM0LjA4OEM0MzEuNzY2IDIyNS41MzYgNDIzLjg4NyAyMjQuMDMgNDE3LjM4MSAyMjIuNzg2QzQxNi42NzMgMjIyLjY1MSA0MTUuOTgxIDIyMi41MTggNDE1LjMxNyAyMjIuMzhMNDAwLjQ3OCAyMTkuNkMzNzEuNjE5IDIxNC4zMDIgMzQ3LjMyNyAxOTYuNzEyIDM0Ny4zMjcgMTYzLjc4NUMzNDcuMzI3IDExMy44MjQgMzkxLjMxNyA4NS45MzE3IDQzNS41NzEgODUuOTMxN0M0NTguNzgxIDg1LjkzMTcgNDgwLjExNyA5MS43ODUzIDUwMC4wNzggMTA0LjM0MUw0ODAuMTE3IDE1OC4xOTVDNDY3LjQ0NCAxNDkuMjY4IDQ1My4xMzIgMTQyLjMwMiA0MzcuMjEgMTQyLjMwMkM0MzAuNzQxIDE0Mi4zMDIgNDIxLjI4OCAxNDQuNzkgNDIxLjI4OCAxNTMuNDU0QzQyMS4yODggMTYwLjQxMSA0MjguNTQ5IDE2Mi4wNTYgNDM0LjE0OSAxNjMuMzI0QzQzNC44MzkgMTYzLjQ4MSA0MzUuNTA0IDE2My42MzEgNDM2LjEyNyAxNjMuNzg1TDQ1Mi44NjggMTY3LjY3OEM0ODQuMTg1IDE3NC45MzcgNTA2LjgzOSAxOTIuMjM0IDUwNi44MzkgMjI3Ljk0MUM1MDYuODM5IDI3OC4xNjYgNDYyLjU4NSAzMDIuOTg1IDQxOC41OTUgMzAyLjk4NVpNNTY4LjE4NSA1OTIuMTI3QzU2Ny42NSA1OTEuNzMyIDU2Ny4wOTggNTkxLjM1MiA1NjYuNTQ3IDU5MC45NzNMNTY2LjU0NiA1OTAuOTczQzU2NS4yNiA1OTAuMDg4IDU2My45NzQgNTg5LjIwMyA1NjIuODg4IDU4OC4xMTdDNTUxLjIzMiA1NzYuNTYxIDUzOS42NCA1NjQuOTQxIDUyOC4wNCA1NTMuMzEyQzUyNi4wOTUgNTUxLjM2MyA1MjQuMTUgNTQ5LjQxMyA1MjIuMjA1IDU0Ny40NjNDNTIxLjgzNyA1NDcuMDk1IDUyMS41NTggNTQ2LjYzNyA1MjEuMjI1IDU0Ni4wODlMNTIxLjIyNCA1NDYuMDg3TDUyMS4yMjMgNTQ2LjA4NUw1MjEuMjE4IDU0Ni4wNzdDNTIxLjEzNSA1NDUuOTQgNTIxLjA0OCA1NDUuNzk4IDUyMC45NTYgNTQ1LjY1QzUyMC44NjIgNTQ1LjQ5OSA1MjAuNzYyIDU0NS4zNDMgNTIwLjY1NCA1NDUuMThDNTIwLjM3MyA1NDUuNjQ1IDUyMC4xMzcgNTQ2LjAzMyA1MTkuOTMxIDU0Ni4zNzFDNTE5LjUxNSA1NDcuMDU2IDUxOS4yMjEgNTQ3LjUzOSA1MTguOTI3IDU0OC4wNDlDNTE4LjU3NSA1NDguNjU4IDUxOC4yMjQgNTQ5LjI2NyA1MTcuODcyIDU0OS44NzZMNTE2Ljg0MiA1NTEuNjYzTDUxNS4zNCA1NTQuMjY4QzUxMS4wNjkgNTYxLjY3NyA1MDYuOCA1NjkuMDgxIDUwMi40NzggNTc2LjQ2OEM0OTkuNTUxIDU4MS40NzMgNDkzLjcyNyA1ODIuNDY4IDQ5MC4xMjcgNTc4LjUxN0M0ODkuMjc4IDU3Ny41OCA0ODguNjM0IDU3Ni4zOCA0ODguMTY2IDU3NS4xOEM0NjkuNjM5IDUyOC43OSA0NTEuMTQxIDQ4Mi40MjkgNDMyLjY3MyA0MzYuMDFDNDMwLjYyNCA0MzAuODU4IDQzMi40OTggNDI2LjE0NiA0MzcuMjk4IDQyNS4wOTNDNDM5LjIgNDI0LjY4MyA0NDEuNTEyIDQyNS4wNjMgNDQzLjM4NSA0MjUuNzk1QzQ2MC43OTQgNDMyLjY2MyA0NzguMTU0IDQzOS41OTUgNDk1LjUyNSA0NDYuNTMyTDQ5NS41NDMgNDQ2LjUzOUM1MDEuNTYgNDQ4Ljk0MiA1MDcuNTc4IDQ1MS4zNDUgNTEzLjYgNDUzLjc0NkM1MjMuMDY4IDQ1Ny41MjYgNTMyLjUzNyA0NjEuMzAxIDU0Mi4wMDMgNDY1LjA3Nkw1NDIuMTIzIDQ2NS4xMjNDNTU1LjQxMiA0NzAuNDIxIDU2OC42OTYgNDc1LjcxOCA1ODEuOTcxIDQ4MS4wMjRDNTg2LjQ3OCA0ODIuODEgNTg4LjI2MyA0ODUuNDQ0IDU4Ny44MjQgNDg5LjU0MUM1ODcuNTAyIDQ5Mi41MjcgNTg1LjU3MSA0OTQuMjgzIDU4My4xNzEgNDk1LjY4OEM1NzguNDg2IDQ5OC4zODEgNTczLjgwOSA1MDEuMDgyIDU2OS4xMzIgNTAzLjc4M0M1NjQuNDU4IDUwNi40ODIgNTU5Ljc4NCA1MDkuMTgxIDU1NS4xMDIgNTExLjg3M0M1NTQuMzcxIDUxMi4zMTIgNTUzLjYzOSA1MTIuNzUxIDU1Mi43MzIgNTEzLjI3OEM1NTIuOTk1IDUxMy41NTMgNTUzLjIzNyA1MTMuODEgNTUzLjQ2NiA1MTQuMDU1QzU1My44MjIgNTE0LjQzNCA1NTQuMTUgNTE0Ljc4NCA1NTQuNDg4IDUxNS4xMjJDNTYxLjM1OSA1MjEuOTkzIDU2OC4yMzcgNTI4Ljg2NCA1NzUuMTE1IDUzNS43MzVDNTgyLjAwOCA1NDIuNjIgNTg4LjkgNTQ5LjUwNSA1OTUuNzg1IDU1Ni4zOUM2MDAuNDEgNTYxLjAxNSA2MDAuNDEgNTY0Ljg3OCA1OTUuODE1IDU2OS40NzNDNTk0LjM1NCA1NzAuOTM0IDU5Mi44OTQgNTcyLjM5NyA1OTEuNDM1IDU3My44NkM1ODcuMDQ4IDU3OC4yNTggNTgyLjY2MSA1ODIuNjU2IDU3OC4yMjQgNTg3LjAwNUM1NzYuODg2IDU4OC4zMjIgNTc1LjM5OSA1ODkuNDkgNTczLjkxMiA1OTAuNjU3QzU3My4zMTcgNTkxLjEyNCA1NzIuNzIyIDU5MS41OTEgNTcyLjEzNyA1OTIuMDY4QzU3MC43OSA1OTIuMTI3IDU2OS41MDIgNTkyLjEyNyA1NjguMTg1IDU5Mi4xMjdaTTM3Mi41MjcgNDI4LjA3OEMzNjguMDc4IDQyNy45MzIgMzY0Ljk3NiA0MjkuNDU0IDM2My4yMiA0MzMuNThDMzYzLjIyIDQzNC44MzkgMzYzLjIxOSA0MzYuMDk4IDM2My4xOSA0MzcuMzU2QzM2NS4wNjMgNDQxLjU3MSAzNjguNCA0NDIuODU5IDM3Mi44MiA0NDIuNzQxQzM3Ni41NiA0NDIuNjM2IDM4MC4zIDQ0Mi42NTcgMzg0LjA0MSA0NDIuNjc4QzM4Ni41MzUgNDQyLjY5MiAzODkuMDI4IDQ0Mi43MDYgMzkxLjUyMiA0NDIuNjgzQzM5Mi45MjcgNDQyLjY1NCAzOTQuMzYxIDQ0Mi41MDcgMzk1LjY0OSA0NDIuMDY4QzM5OC45ODUgNDQwLjg5OCA0MDAuOCA0MzcuNDQ0IDQwMC4xNTYgNDMzLjk2MUMzOTkuNTcxIDQzMC43NDEgMzk2LjYxNSA0MjguMTk1IDM5My4xMzIgNDI4LjE2NkMzOTAuMzI5IDQyOC4xMyAzODcuNTI2IDQyOC4xNDggMzg0LjcyNSA0MjguMTY1QzM4MC42NTMgNDI4LjE5MSAzNzYuNTg1IDQyOC4yMTcgMzcyLjUyNyA0MjguMDc4Wk00MzMuMDI0IDM3Ni44NThWMzY2LjM1MUM0MzMuMDU0IDM2MS42NjggNDM1LjkyMiAzNTguNDE5IDQ0MC4wNzggMzU4LjMzMkM0NDQuNDM5IDM1OC4yNDQgNDQ3LjQ4MyAzNjEuMzE3IDQ0Ny41NzEgMzY2LjExN0M0NDcuNjMzIDM3MC42MDkgNDQ3LjYyMiAzNzUuMTAyIDQ0Ny42MSAzNzkuNjA0QzQ0Ny42MDUgMzgxLjQwOSA0NDcuNiAzODMuMjE2IDQ0Ny42IDM4NS4wMjRDNDQ3LjYgMzg2LjQyOSA0NDcuNiAzODcuODM0IDQ0Ny4zOTUgMzg5LjIxQzQ0Ni44MSAzOTMuMTMyIDQ0My43MDcgMzk1LjUzMiA0MzkuNjk4IDM5NS4zMjdDNDM2LjE4NSAzOTUuMTIyIDQzMy4yMjkgMzkyLjEzNiA0MzMuMTEyIDM4OC4zOUM0MzMuMDE1IDM4NS44MzUgNDMzLjAyMSAzODMuMjggNDMzLjAyOCAzODAuNzE2VjM4MC43MTVWMzgwLjcwN0M0MzMuMDMxIDM3OS40MjcgNDMzLjAzNCAzNzguMTQ0IDQzMy4wMjQgMzc2Ljg1OFpNNDA1LjY3NSA0MDkuNTcxQzQwNi4yMzcgNDA5LjgxNyA0MDYuNzk4IDQxMC4wNjMgNDA3LjMyNyA0MTAuMzQxQzQxMC42OTMgNDA5LjcyNyA0MTMuMDA1IDQwOC4yOTMgNDE0LjExNyA0MDUuNDU0QzQxNS4zMTcgNDAyLjQzOSA0MTQuNzAyIDM5OS42NTggNDEyLjQyIDM5Ny4zNDZDNDA3LjI2OCAzOTIuMTM3IDQwMi4wODggMzg2LjkyNyAzOTYuODQ5IDM4MS43NzZDMzkzLjcxNyAzNzguNzAyIDM4OS4xODEgMzc4LjcwMiAzODYuMzQxIDM4MS42QzM4My41MzIgMzg0LjQ2OCAzODMuNTYxIDM4OC44ODggMzg2LjU3NiAzOTEuOTYxQzM5MS43ODUgMzk3LjI1OCAzOTYuOTk1IDQwMi41MjcgNDAyLjM1MSA0MDcuNjQ5QzQwMy4yNTEgNDA4LjUwOCA0MDQuNDY0IDQwOS4wNCA0MDUuNjc1IDQwOS41NzFaTTM4MC45NDcgNDgwLjc1N0wzODAuOTQ3IDQ4MC43NTZDMzgxLjM0MSA0NzkuNzk4IDM4MS44NTUgNDc4LjU0OSAzODIuNzEyIDQ3Ny42MjlDMzg3LjkyMiA0NzIuMTU2IDM5My4yNzggNDY2LjgyOSAzOTguNjkzIDQ2MS41NjFDNDAxLjc5NSA0NTguNTQ2IDQwNi4xODUgNDU4LjYzNCA0MDkuMDI0IDQ2MS41OUM0MTEuNzQ2IDQ2NC40IDQxMS43NzYgNDY4Ljc5IDQwOC44NDkgNDcxLjgwNUM0MDMuNTUxIDQ3Ny4yMTkgMzk4LjE5NSA0ODIuNTQ2IDM5Mi44MSA0ODcuODE1QzM5MC41MjcgNDkwLjAzOSAzODcuNzQ2IDQ5MC40NDkgMzg0Ljg0OSA0ODkuMTYxQzM4Mi4xMjcgNDg3Ljk2MSAzODAuNzgxIDQ4NS42NzggMzgwLjUxNyA0ODEuNzI3QzM4MC42NTEgNDgxLjQ3NiAzODAuNzg5IDQ4MS4xNCAzODAuOTQ3IDQ4MC43NTdaTTQ2NS4wNDQgNDAyLjA4OEM0NjYuMzYxIDQwNC43OCA0NjguNjE1IDQwNi4wOTggNDcyLjU2NiA0MDYuMTg1QzQ3Mi44MDUgNDA2LjA1NyA0NzMuMTMzIDQwNS45MjcgNDczLjUwOSA0MDUuNzc3QzQ3NC40MjUgNDA1LjQxNCA0NzUuNjI1IDQwNC45MzcgNDc2LjUxNyA0MDQuMTA3QzQ4Mi4wMiAzOTguODM5IDQ4Ny40MDUgMzkzLjQyNCA0OTIuNzMyIDM4Ny45NTFDNDk1LjU0MiAzODUuMDI0IDQ5NS40MjQgMzgwLjY5MyA0OTIuNzMyIDM3Ny45MTJDNDg5LjkyMiAzNzUuMDQ0IDQ4NS42MiAzNzQuOTU2IDQ4Mi41NDYgMzc3Ljc2NkM0ODEuMjI2IDM3OC45NzkgNDc5Ljk2OCAzODAuMjU1IDQ3OC43MTYgMzgxLjUyNUw0NzguNzE2IDM4MS41MjVMNDc4LjcxNCAzODEuNTI2QzQ3OC4yNDUgMzgyLjAwMiA0NzcuNzc3IDM4Mi40NzYgNDc3LjMwNyAzODIuOTQ2QzQ3Ni4zMTYgMzgzLjkzOCA0NzUuMzIgMzg0LjkyNSA0NzQuMzI1IDM4NS45MTJDNDcxLjU4OSAzODguNjI2IDQ2OC44NTQgMzkxLjMzNyA0NjYuMjE1IDM5NC4xMjdDNDY0LjA0OSAzOTYuNDM5IDQ2My42MzkgMzk5LjE5IDQ2NS4wNDQgNDAyLjA4OFpNOTUuNDczMiAzNzQuOTU2Qzk1LjQ3MzIgMzY3LjYxIDkzLjEzMTcgMzYxLjQ5MyA4OC40NDg4IDM1Ni42NjNDODMuNzY1OSAzNTEuODM0IDc3LjY3ODEgMzQ5LjQwNSA3MC4yMTQ2IDM0OS40MDVDNjIuODA5OCAzNDkuNDA1IDU2Ljc4MDUgMzUxLjgzNCA1Mi4xODU0IDM1Ni42NjNDNDcuNTYxIDM2MS40OTMgNDUuMjQ4OCAzNjcuNjEgNDUuMjQ4OCAzNzQuOTU2VjM4NS43ODVDNDUuMjQ4OCAzOTMuMTYxIDQ3LjU2MSAzOTkuMjc4IDUyLjE4NTQgNDA0LjEwN0M1Ni44MDk4IDQwOC45MzYgNjIuODM5IDQxMS4zMzcgNzAuMzAyNSA0MTEuMzM3Qzc3Ljc2NTkgNDExLjMzNyA4My44MjQ0IDQwOC45MzYgODguNDc4IDQwNC4xMDdDOTMuMTMxNyAzOTkuMzA3IDk1LjQ3MzIgMzkzLjE5IDk1LjQ3MzIgMzg1Ljc4NVYzNzQuOTU2Wk04My40NDM5IDM4NS43ODVDODMuNDQzOSAzOTAuNTU2IDgyLjI3MzIgMzk0LjQ0OSA3OS45NjEgMzk3LjQzNEM3Ny42NDg4IDQwMC40NDkgNzQuNDI5MyA0MDEuOTQxIDcwLjMwMjUgNDAxLjk0MUM2Ni4yMDQ5IDQwMS45NDEgNjIuOTg1NCA0MDAuNDQ5IDYwLjcwMjUgMzk3LjQzNEM1OC40MTk1IDM5NC40MTkgNTcuMjc4MSAzOTAuNTU2IDU3LjI3ODEgMzg1Ljc4NVYzNzQuODY4QzU3LjI3ODEgMzcwLjE4NSA1OC40MTk1IDM2Ni4zNTEgNjAuNzAyNSAzNjMuMzM3QzYyLjk4NTQgMzYwLjMyMiA2Ni4xNDYzIDM1OC44MjkgNzAuMjQzOSAzNTguODI5Qzc0LjM3MDcgMzU4LjgyOSA3Ny42MTk1IDM2MC4zMjIgNzkuOTYxIDM2My4zMzdDODIuMzAyNSAzNjYuMzUxIDgzLjQ3MzIgMzcwLjE4NSA4My40NzMyIDM3NC44NjhWMzg1Ljc4NUg4My40NDM5Wk0xNTYuMjM0IDM1MC4yODNIMTQ0LjE3NlYzOTAuNzlMMTQzLjk0MSAzOTAuODE5TDExOS42NzggMzUwLjI1NEgxMDcuNjJWNDEwLjQyOUgxMTkuNjc4VjM2OS44NjNMMTE5LjkxMiAzNjkuODM0TDE0NC4xNzYgNDEwLjQyOUgxNTYuMjM0VjM1MC4yODNaTTE4MS45MDIgMzUwLjI4M0gxNjkuODQ0VjQxMC40NThIMjA4Ljg1OFY0MDEuMjFIMTgxLjkwMlYzNTAuMjgzWk0yMzIuMzMyIDM1MC4yODNIMjIwLjI3M1Y0MTAuNDU4SDIzMi4zMzJWMzUwLjI4M1pNMjk1LjQzNCAzNTAuMjgzSDI4My40MDVWMzkwLjc5TDI4My4xNDEgMzkwLjgxOUwyNTguODc4IDM1MC4yNTRIMjQ2LjgxOVY0MTAuNDI5SDI1OC44NzhWMzY5Ljg2M0wyNTkuMTEyIDM2OS44MzRMMjgzLjM3NiA0MTAuNDI5SDI5NS40MzRWMzUwLjI4M1pNMzQzLjQ2MyAzNzQuNzIySDMyMS4xMzJWMzU5LjU5SDM0Ny41OVYzNTAuMjgzSDMwOS4wNzNWNDEwLjQ1OEgzNDcuNjc4VjQwMS4yMUgzMjEuMTMyVjM4NEgzNDMuNDYzVjM3NC43MjJaTTQ3LjA5MjcgMzI1LjMxM0M0Ni4zNDcxIDMyNS4zMTMgNDUuNzQyNyAzMjUuOTE4IDQ1Ljc0MjcgMzI2LjY2M0M0NS43NDI3IDMyNy40MDkgNDYuMzQ3MSAzMjguMDEzIDQ3LjA5MjcgMzI4LjAxM0gzNDUuNzc2QzM0Ni41MjEgMzI4LjAxMyAzNDcuMTI2IDMyNy40MDkgMzQ3LjEyNiAzMjYuNjYzQzM0Ny4xMjYgMzI1LjkxOCAzNDYuNTIxIDMyNS4zMTMgMzQ1Ljc3NiAzMjUuMzEzSDQ3LjA5MjdaIiBmaWxsPSIjRjM5MjAwIi8+Cjwvc3ZnPgo=" };
+
+  // ---------- Michaels Symbole ----------
+  function svg(w, body, stroke, sw, extra) {
+    return '<svg aria-hidden="true" width="' + w + '" height="' + w + '" viewBox="0 0 24 24" fill="none" stroke="' + stroke + '" stroke-width="' + sw + '" stroke-linecap="round" stroke-linejoin="round"' + (extra || "") + '>' + body + "</svg>";
+  }
+  var P = {
+    star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"></path>',
+    link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"></path><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"></path>',
+    card: '<path d="M4 6h16v12H4z"></path><circle cx="9" cy="11" r="2"></circle><path d="M6.5 15.5a2.5 2.5 0 0 1 5 0"></path><path d="M14 10h3"></path><path d="M14 14h3"></path>',
+    doc: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><path d="M14 3v5h5"></path><path d="M9 13h6"></path><path d="M9 17h6"></path>',
+    people: '<path d="M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20"></path><circle cx="10" cy="8" r="3.5"></circle><path d="M20 20v-1.5a3.5 3.5 0 0 0-2.5-3.3"></path><path d="M15.5 4.7a3.5 3.5 0 0 1 0 6.6"></path>',
+    news: '<path d="M5 5h11v14H7a2 2 0 0 1-2-2z"></path><path d="M16 9h3v8a2 2 0 0 1-2 2"></path><path d="M8 9h5"></path><path d="M8 13h5"></path><path d="M8 16h3"></path>',
+    arrow: '<path d="M5 12h14"></path><path d="M13 6l6 6-6 6"></path>',
+    out: '<path d="M7 17L17 7"></path><path d="M9 7h8v8"></path>',
+    lock: '<path d="M6 11h12v9H6z"></path><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"></path>',
+    mail: '<path d="M4 6h16v12H4z"></path><path d="M4 7l8 6 8-6"></path>',
+    close: '<path d="M6 6l12 12"></path><path d="M18 6L6 18"></path>',
+    check: '<path d="M5 12.5l4.5 4.5L19 7.5"></path>',
+    ext: '<path d="M14 5h5v5"></path><path d="M19 5l-8 8"></path><path d="M18 14v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4"></path>',
+    box: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"></path><path d="M4 7.5l8 4.5 8-4.5"></path><path d="M12 12v9"></path><path d="M8 5.3l8 4.4"></path>',
+    dl: '<path d="M12 4v11"></path><path d="M7.5 11l4.5 4.5 4.5-4.5"></path><path d="M5 20h14"></path>',
+    pen: '<path d="M4 20l1-4L16.5 4.5a2 2 0 0 1 3 3L8 19z"></path><path d="M14.5 6.5l3 3"></path>',
+    mic: '<rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5.5 11a6.5 6.5 0 0 0 13 0"></path><path d="M12 17.5V21"></path>',
+    heart: '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7z"></path>'
+  };
+  var GRID = '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0E1E2F" stroke-width="2" stroke-linejoin="round"><path d="M4 4h6v6H4z"></path><path d="M14 4h6v6h-6z"></path><path d="M4 14h6v6H4z"></path><path d="M14 14h6v6h-6z"></path></svg>';
+  var LOCK_END = '<span class="m-end"><svg role="img" aria-label="Gesperrt" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + P.lock + "</svg></span>";
+
+  var STATUS = '<div class="m-status" aria-hidden="true"><span>9:41</span><span class="island"></span><span class="m-status-icons">' +
+    '<svg width="18" height="12" viewBox="0 0 18 12" fill="#0E1E2F"><rect x="0" y="8" width="3" height="4" rx="1"></rect><rect x="5" y="5.5" width="3" height="6.5" rx="1"></rect><rect x="10" y="3" width="3" height="9" rx="1"></rect><rect x="15" y="0" width="3" height="12" rx="1"></rect></svg>' +
+    '<svg width="17" height="12" viewBox="0 0 17 12" fill="none" stroke="#0E1E2F" stroke-width="2" stroke-linecap="round"><path d="M1.5 4.2a10 10 0 0 1 14 0"></path><path d="M4.3 7.2a6 6 0 0 1 8.4 0"></path><path d="M8.5 10.4h.01"></path></svg>' +
+    '<svg width="27" height="13" viewBox="0 0 27 13" fill="none"><rect x="0.5" y="0.5" width="22" height="12" rx="3.5" stroke="#8F9CA3"></rect><rect x="2" y="2" width="19" height="9" rx="2" fill="#0E1E2F"></rect><path d="M24.5 4.5v4" stroke="#8F9CA3" stroke-width="1.5" stroke-linecap="round"></path></svg>' +
+    "</span></div>";
+
+  // ---------- Zeilen der Seite ----------
+  function row(icon, title, sub, endPath, hl, go) {
+    return '<a href="#" class="m-row' + (hl ? " m-row--hl" : "") + '" data-act="go" data-go="' + go + '">' +
+      '<span class="m-ico">' + svg(22, P[icon], "#0E1E2F", "1.8") + "</span>" +
+      '<span class="m-txt"><span class="m-t">' + title + "</span>" + (sub ? '<span class="m-s">' + sub + "</span>" : "") + "</span>" +
+      '<span class="m-end">' + svg(16, P[endPath], "#0E1E2F", "2") + "</span></a>";
+  }
+  function locked(icon, title, key) {
+    return '<button type="button" class="m-row m-row--locked" data-act="premium" data-key="' + key + '">' +
+      '<span class="m-ico">' + svg(22, P[icon], "#4A5F6A", "1.8") + "</span>" +
+      '<span class="m-txt"><span class="m-t">' + title + '</span><span class="m-s">Nur im Premium-Profil verfügbar</span></span>' +
+      LOCK_END + "</button>";
+  }
+
+  var CUR = null; // Telefon, das gerade gezeichnet wird
+  // Zahl im Menü = Filter „Alle“ der Merkliste: eigene Einträge plus noch gemerkte Beispiel-Einträge; leer = keine Zahl
+  function savedTotal(st) {
+    var extra = st.notes.renfert && !isSaved(st, "a:renfert") ? 1 : 0; // Notiz zu Renfert hält Renfert in der Merkliste, auch ohne Herz
+    if (!st.saved.length && !extra) return 0;
+    var n = st.saved.length + extra;
+    EXAMPLES.forEach(function (e, ei) { e.items.forEach(function (it, ii) { if (!st.exOff[ei + ":" + ii]) n++; }); });
+    return n;
+  }
+  function menuHtml() {
+    var n = CUR ? savedTotal(CUR) : 0, lab = "Merkliste" + (n ? " · " + n : "");
+    return '<div class="m-menu"><div class="m-menu-text"><span>Menü</span><span>' + lab + "</span></div>" +
+      '<button type="button" class="m-menu-btn" aria-label="Menü öffnen: ' + lab + '" data-act="go" data-go="saved">' + GRID + "</button></div>";
+  }
+  var FOOT = '<footer class="m-foot"><div class="m-foot-row"><img src="' + IMG.idsOnline + '" alt="IDS.online"><img src="' + IMG.ids2027 + '" alt="IDS 2027">' +
+    '<span>© IDS.online</span><b aria-hidden="true">|</b><a href="#" data-act="none">Impressum</a><b aria-hidden="true">|</b><a href="#" data-act="none">Datenschutz</a></div>' +
+    '<a href="#" data-act="none">Cookie-Einstellungen</a></footer>';
+  // Herz zum Merken: it = { id, type, label, go }
+  var TYPES = { a: "Aussteller", k: "Katalog", h: "Messe-Highlight", r: "Produkt", n: "News", p: "Ansprechpartner" };
+  var GROUPS = [["a", "Aussteller"], ["k", "Kataloge"], ["h", "Messe-Highlights"], ["n", "News"], ["p", "Ansprechpartner"]];
+  function isSaved(st, id) { return st.saved.some(function (x) { return x.id === id; }); }
+  function heartIcon(on) {
+    return '<svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="' + (on ? "#FEB13D" : "none") + '" stroke="' + (on ? "#FEB13D" : "#0E1E2F") + '" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' + P.heart + "</svg>";
+  }
+  function heart(it, cls) {
+    var on = CUR ? isSaved(CUR, it.id) : false;
+    return '<button type="button" class="' + (cls || "sp-heart") + ' hb" data-act="heart" data-id="' + esc(it.id) + '" data-type="' + it.id.charAt(0) + '" data-label="' + esc(it.label) + '" data-go="' + it.go + '" aria-pressed="' + on + '" aria-label="' + esc(it.label) + (on ? " gemerkt" : " merken") + '"><span>' + heartIcon(on) + "</span></button>";
+  }
+
+  function page(variant) {
+    var h = '<div class="m' + " m--roomy" + '">';
+    h += menuHtml();
+    h += '<header class="m-head">' + heart({ id: "a:renfert", label: "Renfert GmbH", go: "home" }, "m-save") +
+      '<div class="m-logo"><img src="' + IMG.logo + '" alt="Renfert"><span>making work easy</span></div>' +
+      "<h1>Renfert GmbH</h1><p>Wir wollen unseren Kunden die Arbeit erleichtern und einen optimalen Workflow ermöglichen.</p>" +
+      '<div class="m-chip">3D Druck</div></header>';
+    h += '<div class="m-cta-wrap"><button type="button" class="m-cta" data-act="s1">' + svg(22, P.mail, "currentColor", "2") + "<span>Aussteller kontaktieren</span></button></div>";
+    h += '<nav class="m-nav" aria-label="Bereiche">';
+    if (variant === "lock") h += locked("star", "Messe-Highlights", "highlights");
+    if (variant === "premium") h += row("star", "Messe-Highlights", "", "arrow", true, "hl");
+    h += row("link", "Alle Produkte ansehen", "Alle Produkte von Renfert", "arrow", false, "pr");
+    h += row("card", "Über Renfert", "Das Unternehmen im Überblick", "arrow", false, "ueber");
+    h += row("doc", "PDF Kataloge", "Aktuelle Kataloge im pdf-Format", "arrow", false, "kat");
+    if (variant === "lock") h += locked("box", "Musterbestellung", "muster");
+    if (variant === "premium") h += row("box", "Musterbestellung", "Musterbestellungen aufgeben", "arrow", false, "muster");
+    if (variant === "lock") h += locked("people", "Ansprechpartner", "kontakt") + locked("news", "Hersteller News", "news");
+    if (variant === "premium") h += row("people", "Ansprechpartner", "", "arrow", false, "ap") + row("news", "Hersteller News", "Die neusten News vom Hersteller", "arrow", false, "news");
+    h += "</nav>";
+    h += FOOT;
+    return h + "</div>";
+  }
+
+  // ---------- Unterseiten: Inhalte (Beispiele; Personen erfunden) ----------
+  // Echte Renfert-Produkte: Fotos und Texte aus dem IDS.online-Katalog (ids.online/produkte/…) bzw. von renfert.com, sinngemäß gekürzt
+  var PRODUCTS = [
+    { name: "SILENT powerCAM EC", cat: "Absaugungen", img: "produkte/silent-powercam-ec.webp",
+      short: "Leistungsstarke, staubbeutellose Absaugung mit automatischer Filterabreinigung und EC-Motortechnologie für stark ausgelastete CAM-Einheiten.",
+      body: ["Absaugung und CAM-Maschine verständigen sich über eine SPS-Schnittstelle in beide Richtungen."] },
+    { name: "Twister evolution", cat: "Anmischgeräte", img: "produkte/twister-evolution.webp",
+      short: "Vakuumanmischgerät mit hohem Drehmoment, Membranpumpe für das Vakuum und programmierbaren Rührfunktionen.",
+      body: ["Flexibel einsetzbar für Gipse und Einbettmassen, Doublier- und Alginatabformmassen."] },
+    { name: "Basic classic", cat: "Strahlgeräte", img: "produkte/basic-classic.webp",
+      short: "Platzsparendes Feinstrahlgerät mit einem oder zwei Strahltanks.",
+      body: ["LED-Licht leuchtet die Strahlkammer aus, für präzises Abstrahlen."] },
+    { name: "SIMPLEX 2 SX", cat: "3D-Filamentdruck", img: "produkte/simplex-2-sx.webp",
+      short: "Das dentale 3D-Filament-Druckersystem für Zahnarztpraxis, Dentallabor und KFO-Spezialisten.",
+      body: ["Ohne Nachbehandlung: kein Postprocessing mit Reinigungsmitteln oder im Lichthärtegerät notwendig."] },
+    { name: "SILENT XS – Mobile Absaugung", cat: "Absaugungen", img: "produkte/silent-xs.webp",
+      short: "Die vollmobile Absauglösung speziell für Zahnarztpraxen und Mini-Labore.",
+      body: ["Sie erfasst Schleifstaub am Entstehungsort, z. B. bei der Bearbeitung von Provisorien, Schienen oder Prothesen. Dank Akkubetrieb lässt sie sich flexibel zwischen Einsatzorten bewegen."] },
+    { name: "SILENT compact", cat: "Absaugungen", img: "produkte/silent-compact.webp",
+      short: "Kompakte, staubbeutellose Absaugung mit automatischer Filterabreinigung und langlebigem Kollektormotor.",
+      body: ["Der Motor lässt sich in wenigen Minuten wechseln, so geht die Arbeit ohne Unterbrechung weiter."] },
+    { name: "LIGHT 1 Zahntechnische Arbeitsleuchte", cat: "Leuchten", img: "produkte/light-1.webp",
+      short: "LIGHT 1 wurde für die komplexen Beleuchtungsanforderungen im Laboralltag entwickelt.",
+      body: ["Ein spezielles Raytracing-Verfahren sorgt für eine homogene Lichtverteilung und eine brillante Farb- und Oberflächenwiedergabe."] },
+    { name: "SYMPRO Prothesenreinigungsgerät", cat: "Reinigungsgeräte", img: "produkte/sympro.webp",
+      short: "Kompaktes Prothesenreinigungsgerät für herausnehmbare dentale Versorgungen, KFO-Apparaturen und Schienen.",
+      body: ["Der automatisierte Reinigungsprozess spart im Vergleich zu manuellen Methoden viel Zeit."] },
+    { name: "lay:art evo Bionic Hair Pinsel", cat: "Pinsel", img: "produkte/layart-evo.webp",
+      short: "lay:art evo ist der zeitgemäße Premiumpinsel mit Bionic Hair.",
+      body: ["Die Faser nimmt Feuchtigkeit auf und bildet die von High-End-Pinseln bekannte Flammenform nach."] }
+  ];
+  // Über Renfert: Profiltext und Kategorien aus dem Renfert-Profil auf ids.online (sinngemäß gekürzt)
+  var ABOUT = [
+    "Renfert ist ein mittelständisches Familienunternehmen in der Bodenseeregion mit einer Tradition, die bis ins Jahr 1925 zurückreicht.",
+    "Renfert entwickelt und produziert Geräte, Instrumente und Materialien für den Dentalbedarf und gehört in einigen Produktbereichen zu den Marktführern.",
+    "Alle Produkte sollen die Arbeit im Dentallabor und in der Zahnarztpraxis effizient und komfortabel gestalten und zu einem gesunden Arbeitsumfeld beitragen, getreu dem Motto „Making work easy“.",
+    "Am Stammsitz in Hilzingen stehen knapp 200 Menschen hinter Renfert, dazu kommen internationale Tochtergesellschaften."
+  ];
+  var ABOUT_CATS = ["3D Druck", "3D Druck Materialien", "3D Drucker (Hardware)", "3D Drucker (Software)", "Abformlöffel", "Absaug-, Abscheide- und Druckluftsysteme", "Absauganlagen", "Absaugvorrichtungen", "Abstrahlgeräte", "Allgemeine Arbeitsmittel und Werkstoffe für zahntechnische Zwecke", "Anmischinstrumente", "Arbeitsfeldleuchten", "Arbeitsmittel und Hilfsstoffe für Zahntechnische Zwecke", "Beleuchtungssysteme", "Brenner", "Fräsgeräte", "Gipsverarbeitungssysteme", "Handinstrumente", "Isoliermittel", "Keramikverarbeitungssysteme", "Kunststoffverarbeitungssysteme", "Messinstrumente", "Modellierinstrumente", "Modelliermaterialien", "Modellstifte", "Modelltrimmer", "Modellwerkstoffe", "Poliergeräte", "Polierinstrumente", "Poliermittel", "Prophylaxe/Zahn- und Mundhygiene", "Prothesenwerkstoffe", "Rotierende Werkzeuge", "Schneidinstrumente und Sägen", "Spezialgeräte", "Vibratoren", "Vorgefertigte Formteile", "Vorwärmöfen", "Wachs-Formteile", "Wachsbearbeitungssysteme", "Wachse", "Werkstoffe für Abformlöffel u.ä.", "Werkstoffe für KFO-Apparaturen", "Zahntechnik-funktionssysteme", "Zahntechnik-geräte", "Zubehör für Zahntechnik-Geräte"];
+  // Messe-Highlights: vier der Produkte
+  var HL = [0, 1, 2, 3].map(function (i) { return PRODUCTS[i]; });
+  // Alle Produkte: Produktgruppen aus den Kategorien der Produkte; Beschreibung sinngemäß aus den Kurztexten
+  var GROUP_DESC = {
+    "Absaugungen": "Staubbeutellose und mobile Absaugungen für Labor und Praxis.",
+    "Anmischgeräte": "Vakuumanmischgerät für Gipse, Einbett- und Abformmassen.",
+    "Strahlgeräte": "Platzsparendes Feinstrahlgerät für präzises Abstrahlen.",
+    "3D-Filamentdruck": "3D-Filament-Druckersystem für Praxis, Labor und KFO.",
+    "Leuchten": "Arbeitsleuchte für die Beleuchtung im Laboralltag.",
+    "Reinigungsgeräte": "Prothesenreinigung für Versorgungen, KFO-Apparaturen und Schienen.",
+    "Pinsel": "Premiumpinsel mit Bionic Hair."
+  };
+  var GROUPS = [];
+  PRODUCTS.forEach(function (x, i) {
+    var g = GROUPS.filter(function (o) { return o.name === x.cat; })[0];
+    if (!g) { g = { name: x.cat, desc: GROUP_DESC[x.cat] || "", items: [] }; GROUPS.push(g); }
+    g.items.push(i);
+  });
+  function nProd(n) { return n + (n === 1 ? " Produkt" : " Produkte"); }
+  function fold(s) {
+    return String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ß/g, "ss").replace(/ae/g, "a").replace(/oe/g, "o").replace(/ue/g, "u").replace(/[\s\-–:]+/g, " ").trim();
+  }
+  var PR_INDEX = PRODUCTS.map(function (x) { return fold(x.name + " " + x.cat + " " + x.short); });
+  function prRow(i) {
+    var x = PRODUCTS[i];
+    return '<div class="pr-item"><button type="button" class="pr-link" data-act="go" data-go="pr-d:' + i + '">' + photo(x, "pr-pic") +
+      '<span class="pr-txt"><span class="pr-cat">' + x.cat + '</span><span class="pr-name">' + x.name + '</span><span class="pr-short">' + x.short + "</span></span></button>" +
+      heart({ id: "r:" + i, label: x.name, go: "pr-d:" + i }) + "</div>";
+  }
+  // Bereich unter dem Suchfeld: Trefferliste (solange gesucht wird), sonst Produktgruppen bzw. Liste einer Gruppe
+  function prArea(st) {
+    var q = fold(st.prQ || ""), g = st.sub.indexOf("prg:") === 0 ? st.sub.slice(4) : null;
+    if (q) {
+      var words = q.split(" "), hits = [];
+      PR_INDEX.forEach(function (t, i) { if (words.every(function (w) { return t.indexOf(w) >= 0; })) hits.push(i); });
+      if (!hits.length) return '<p class="pr-none">Keine Produkte gefunden.</p>';
+      return '<p class="pr-hits" role="status">' + hits.length + " Treffer</p>" + '<div class="pr-list">' + hits.map(prRow).join("") + "</div>";
+    }
+    if (g === null) {
+      return '<h2 class="pg-h">Produktgruppen</h2><div class="pg-grid">' + GROUPS.map(function (o, gi) {
+        return '<button type="button" class="pg-card" data-act="go" data-go="prg:' + gi + '"><span class="pg-pic"><img src="' + PRODUCTS[o.items[0]].img + '" alt=""></span>' +
+          '<span class="pg-body"><span class="pg-name">' + o.name + '</span><span class="pg-desc">' + o.desc + '</span><span class="pg-n">' + nProd(o.items.length) + "</span></span></button>";
+      }).join("") + "</div>";
+    }
+    var list = g === "all" ? PRODUCTS.map(function (x, i) { return i; }) : GROUPS[+g].items;
+    var chips = [["all", "Alle"]].concat(GROUPS.map(function (o, gi) { return [String(gi), o.name]; }));
+    return '<div class="rb-chips pg-chips" role="group" aria-label="Produktgruppen">' + chips.map(function (c) {
+        return '<button type="button" class="rb-chip" data-act="go" data-go="prg:' + c[0] + '" aria-pressed="' + (c[0] === g) + '">' + c[1] + "</button>";
+      }).join("") + "</div>" +
+      '<div class="pr-list">' + list.map(prRow).join("") + "</div>";
+  }
+  function prSearch(st) {
+    var v = st.prQ || "";
+    return '<div class="pq">' + svg(18, '<circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path>', "#4A5F6A", "2.2") +
+      '<input type="text" id="prq-' + st.variant + '" data-prq="1" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="Produkte von Renfert suchen" aria-label="Produkte von Renfert suchen" value="' + esc(v) + '">' +
+      '<button type="button" class="pq-x" data-act="prq-clear" aria-label="Suche löschen"' + (v ? "" : " hidden") + "><span>" + svg(14, '<path d="M6 6l12 12M18 6L6 18"></path>', "#0E1E2F", "2.4") + "</span></button></div>";
+  }
+  function photo(x, cls) { return '<span class="' + cls + '"><img src="' + x.img + '" alt="' + esc(x.name) + '"></span>'; }
+  var KAT = ["Produktkatalog 2027", "Highlightfolder IDS 2027", "SILENT Absaugungen", "Basic Sandstrahlgeräte", "Twister evolution Broschüre", "Preisliste 2027"];
+  var NEWS = [
+    { t: "Renfert zur IDS 2027: Vorführungen am Stand", d: "12. Februar 2027", teaser: "Zur IDS 2027 zeigt Renfert seine Neuheiten für das Dentallabor. Am Stand finden täglich Vorführungen statt, bei denen Sie die Geräte im Betrieb erleben.",
+      body: ["Zur IDS 2027 zeigt Renfert seine Neuheiten für das Dentallabor. Am Stand finden täglich Vorführungen statt, bei denen Sie die Geräte im Betrieb erleben.", "Im Mittelpunkt stehen Absaugungen für CAD/CAM-Fräsmaschinen und Geräte für die Modellherstellung. Unsere Fachberater nehmen sich Zeit für Ihre Fragen.", "Sie möchten einen festen Termin am Stand? Schreiben Sie uns über „Aussteller kontaktieren“."] },
+    { t: "Neue Absaugung für CAD/CAM-Fräsmaschinen", d: "28. Januar 2027", teaser: "Mit der SILENT powerCAM EC stellt Renfert eine Absaugung für CAD/CAM-Fräsmaschinen vor. Sie ist ab der IDS 2027 am Stand zu sehen.",
+      body: ["Mit der SILENT powerCAM EC stellt Renfert eine Absaugung für CAD/CAM-Fräsmaschinen vor. Sie ist ab der IDS 2027 am Stand zu sehen.", "Die Absaugung ist für den täglichen Einsatz im Dentallabor gedacht. Weitere Informationen finden Sie im Produktflyer unter „PDF Kataloge“."] }
+  ];
+  var PEOPLE = [
+    { n: "Anna Beispiel", r: "Marketing", reg: "Hilzingen", hue: 0 },
+    { n: "Tobias Muster", r: "Fachberater Außendienst", reg: "Region Süd", hue: 1 },
+    { n: "Sarah Exempel", r: "Vertrieb Innendienst", reg: "Region Nord", hue: 2 }
+  ];
+
+  // Merkliste: Gruppen je Aussteller; zwei fest vorbefüllte Beispiel-Aussteller
+  var RB_GROUPS = [["k", "Kataloge"], ["h", "Messe-Highlights"], ["n", "News"], ["p", "Ansprechpartner"]];
+  var EXAMPLES = [
+    { name: "Beispiel Dental GmbH", ini: "BD", date: "16.03.2027", items: [["k", "Gesamtkatalog 2027 (DE)"], ["h", "Komposit-Sortiment für die Praxis"], ["n", "Neuheiten zur IDS 2027"]] },
+    { name: "Muster Labortechnik GmbH", ini: "ML", date: "16.03.2027", items: [["k", "Preisliste Labor 2027 (DE)"], ["h", "Fräsrohlinge aus Zirkonoxid"]] }
+  ];
+  var DEMO_MAIL = "anna.beispiel@praxis-beispiel.de";
+  // Vorschau-Seiten für die Einträge der Beispiel-Aussteller (Beispieltext, im Aufbau der Renfert-Seiten); Schlüssel "Aussteller:Eintrag"
+  var EX_TEXT = {
+    "0:0": ["Der Gesamtkatalog 2027 zeigt das ganze Sortiment von Beispiel Dental GmbH für Praxis und Labor."],
+    "0:1": ["Komposite für Füllungen im Front- und Seitenzahnbereich, abgestimmt auf den Praxisalltag.", "Beispiel Dental GmbH zeigt das Sortiment zur IDS 2027 am Stand. Dort können Sie die Materialien in die Hand nehmen und Fragen zur Verarbeitung stellen."],
+    "0:2": ["Zur IDS 2027 stellt Beispiel Dental GmbH neue Produkte für die Zahnarztpraxis vor.", "Am Stand zeigen Fachberater die Neuheiten und beantworten Ihre Fragen.", "Weitere Informationen finden Sie im Gesamtkatalog 2027."],
+    "1:0": ["Die Preisliste 2027 enthält die Laborprodukte von Muster Labortechnik GmbH mit allen Artikelnummern."],
+    "1:1": ["Fräsrohlinge aus Zirkonoxid für Kronen und Brücken, in mehreren Farben und Höhen.", "Muster Labortechnik GmbH zeigt die Rohlinge zur IDS 2027 am Stand und erklärt, für welche Fräsmaschinen sie passen."]
+  };
+
+  // Notiz je Aussteller (nur im Speicher): Schlüssel "renfert", "ex0", "ex1"
+  var NOTE_SAMPLE = "Angebot für das Sandstrahlgerät anfordern. Rückruf nach der Messe vereinbart, am besten dienstags vormittags.";
+  var NX_ID = 0;
+  function micBtn(on, scope) {
+    return '<button type="button" class="nt-mic" data-act="nt-mic" data-scope="' + scope + '" aria-label="Notiz diktieren" aria-pressed="' + on + '">' + svg(17, P.mic, on ? "#FFFFFF" : "#193C4D", "2.2", on ? ' style="fill:#FFFFFF"' : "") + "</button>";
+  }
+  function noteField(ed, scope, id) {
+    return '<div class="nt-field"><textarea id="' + id + '" rows="3" aria-label="Notiz" data-note="' + scope + '" placeholder="Was haben Sie am Stand besprochen?">' + esc(ed.text) + "</textarea>" +
+      (ed.rec ? '<span class="nt-level" aria-hidden="true"><i></i><i></i><i></i></span>' : "") + micBtn(ed.rec, scope) + "</div>" +
+      (ed.rec ? '<p class="nt-rec" role="status"><b></b>Aufnahme läuft · Tippen zum Beenden</p>' : "");
+  }
+  function noteAdd(act, key) {
+    return '<button type="button" class="nt-add" data-act="' + act + '"' + (key ? ' data-key="' + key + '"' : "") + ">" + svg(14, P.pen, "currentColor", "2") + "<u>Notiz hinzufügen</u></button>";
+  }
+  // Fuß eines Aussteller-Blocks in der Merkliste: Zeile, Feld oder gespeicherte Notiz
+  function noteFoot(st, key) {
+    var ed = st.noteEdit;
+    if (ed && ed.key === key) {
+      return '<div class="nt-edit">' + noteField(ed, "inline", "nt-" + st.variant + "-" + key) +
+        '<div class="nt-acts"><button type="button" class="nt-cancel" data-act="nt-cancel">Abbrechen</button><button type="button" class="nt-save" data-act="nt-save">Speichern</button></div></div>';
+    }
+    var t = st.notes[key];
+    if (!t) return '<p class="nt">' + noteAdd("nt-open", key) + "</p>";
+    var open = !!st.noteOpen[key], id = "nx" + (++NX_ID);
+    return '<div class="nt-done"><div class="nx' + (open ? " is-open" : "") + '">' + svg(16, P.pen, "#4A5F6A", "2").replace("<svg ", '<svg class="nx-ico" ') +
+      '<span class="nx-text" id="' + id + '">' + esc(t) + "</span>" +
+      '<button type="button" class="nx-chev" data-act="nt-toggle" data-key="' + key + '" aria-expanded="' + open + '" aria-controls="' + id + '" aria-label="' + (open ? "Notiz einklappen" : "Notiz ganz anzeigen") + '">' + svg(16, '<path d="M6 9l6 6 6-6"></path>', "#4A5F6A", "2.2") + "</button>" +
+      '<button type="button" class="nx-edit" data-act="nt-open" data-key="' + key + '" aria-label="Notiz bearbeiten">Bearbeiten</button></div></div>';
+  }
+  // Chevron nur, wenn die Notiz länger als zwei Zeilen ist
+  function nxFit(root) {
+    (root || document).querySelectorAll(".nx").forEach(function (n) {
+      if (n.classList.contains("is-open")) { n.classList.remove("is-short"); n.querySelector(".nx-chev").hidden = false; return; }
+      var t = n.querySelector(".nx-text"), over = t.scrollHeight > t.clientHeight + 1;
+      n.classList.toggle("is-short", !over); n.querySelector(".nx-chev").hidden = !over;
+    });
+  }
+  function growNote(ta) { if (!ta) return; ta.style.height = "auto"; ta.style.height = Math.max(ta.scrollHeight + 2, 0) + "px"; }
+
+  // Schritt 1: Kamera scannt den QR-Code am Stand
+  function scanPage(st) {
+    return '<div class="cam"><span class="cam-mode">QR-Code</span>' +
+      '<div class="cam-view"><span class="cam-qr"><img src="hintergrund/qr-aus-foto.webp" alt="QR-Code DentalInnovations" width="600" height="600"></span><span class="cam-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></span></div>' +
+      '<div class="cam-hit"><img src="' + IMG.logo + '" alt="Renfert"><span><b>Renfert GmbH</b>Messebeutel · ids.online</span><button type="button" class="m-btn" data-act="go" data-go="home">Messebeutel öffnen</button></div>' +
+      '<span class="cam-shutter" aria-hidden="true"></span></div>';
+  }
+  // Schritt 3: die E-Mail an den Besucher, in einem schlichten Mail-Programm
+  function mailPage(st) {
+    var f = st.form, name = (f.first.trim() + " " + f.last.trim()).trim();
+    var list = st.saved.slice(0, 4).map(function (x) { return "<li><b>" + TYPES[x.id.charAt(0)] + ":</b> " + esc(x.label) + "</li>"; }).join("");
+    return mailHead(st, "Ihre Merkliste von der IDS 2027", "14:12") +
+      "<p>" + (name ? "Guten Tag " + esc(name) + "," : "Guten Tag,") + "</p>" +
+      "<p>Sie haben sich am Stand von Renfert GmbH Inhalte gemerkt. Über diesen Link öffnen Sie Ihre Merkliste jederzeit wieder, auf jedem Gerät, ohne Passwort.</p>" +
+      '<p class="ml-later">Nach der Messe erhalten Sie Ihre gesamte Merkliste noch einmal per E-Mail.</p>' +
+      '<button type="button" class="ml-cta" data-act="mail-open">Meine Merkliste öffnen</button>' +
+      (list ? '<ul class="ml-list">' + list + "</ul>" + '<p class="ml-dl">Merkliste herunterladen: <button type="button" class="ml-dl-link" data-act="dl-xlsx">Excel</button> · <button type="button" class="ml-dl-link" data-act="dl-csv">CSV</button></p>' : "") +
+      '<p class="ml-foot">IDS online GmbH · Sie erhalten diese E-Mail, weil Sie am Messestand Inhalte gemerkt haben.</p></article></div>';
+  }
+  function mailHead(st, subj, time) {
+    return '<div class="ml"><div class="ml-top"><button type="button" class="ml-inbox" data-act="go" data-go="inbox">' + svg(20, '<path d="M15 6l-6 6 6 6"></path>', "#1F6FD1", "2.4") + "<span>Posteingang</span></button></div>" +
+      '<h1 class="ml-subj">' + subj + "</h1>" +
+      '<div class="ml-from"><span class="ml-av"><img src="' + IMG.idsOnline + '" alt=""></span><span class="ml-who"><b>IDS.online</b>an ' + esc(st.email || "Sie") + '</span><span class="ml-time">' + time + "</span></div>" +
+      '<article class="ml-body"><img class="ml-logo" src="' + IMG.idsOnline + '" alt="IDS.online">';
+  }
+  // Schritt 3: Posteingang mit beiden Mails von IDS.online, neueste oben
+  function inboxPage(st) {
+    var mails = [
+      ["mail2", "Ihr Messebericht von der IDS 2027", "Alles, was Sie sich gemerkt haben, an einem Ort.", "22.03.2027", "nach der Messe"],
+      ["mail", "Ihre Merkliste von der IDS 2027", "Über diesen Link öffnen Sie Ihre Merkliste jederzeit wieder.", "16.03.2027", "am Messetag"]];
+    return '<div class="ml"><h1 class="ml-ibx-title">Posteingang</h1><ul class="ml-ibx">' + mails.map(function (m) {
+      return '<li><button type="button" class="ml-ibx-row" data-act="go" data-go="' + m[0] + '"><span class="ml-av"><img src="' + IMG.idsOnline + '" alt=""></span>' +
+        '<span class="ml-ibx-txt"><span class="ml-ibx-top"><b>IDS.online</b><span>' + m[3] + "</span></span>" +
+        '<span class="ml-ibx-subj">' + m[1] + '</span><span class="ml-ibx-prev">' + m[2] + '</span><span class="ml-ibx-tag">' + m[4] + "</span></span></button></li>";
+    }).join("") + "</ul></div>";
+  }
+  // Erinnerung nach der Messe: die gesamte Merkliste, je Aussteller (derselbe Zustand wie die Seite „Ihre Merkliste“)
+  var MAIL_KIND = { k: "Katalog", h: "Highlight", r: "Produkt", n: "News", p: "Kontakt" };
+  function reminderPage(st) {
+    var f = st.form, name = (f.first.trim() + " " + f.last.trim()).trim(), ORD = "khrnp";
+    function rowsOf(list) { return list.length ? '<ul class="ml-rows">' + list.map(function (o) { return '<li><span class="rb-kind">' + MAIL_KIND[o[0]] + "</span><span>" + esc(o[1]) + "</span></li>"; }).join("") + "</ul>" : ""; }
+    function sortL(l) { return l.sort(function (p, q) { return (ORD.indexOf(p[0]) - ORD.indexOf(q[0])) || (p[2] - q[2]); }); }
+    function noteOf(key) { var t = st.notes[key]; return t ? '<p class="ml-note">' + svg(15, P.pen, "#4A5F6A", "2") + "<span>" + esc(t) + "</span></p>" : ""; }
+    function head(logo, nm) { return '<div class="ml-ex-head">' + logo + '<span class="ml-ex-name"><b>' + nm + "</b>Besucht am 16.03.2027</span></div>"; }
+    var own = sortL(st.saved.filter(function (x) { return x.id.charAt(0) !== "a"; }).map(function (x, i) { return [x.id.charAt(0), x.label, i]; }));
+    var secs = "";
+    if (own.length || isSaved(st, "a:renfert") || st.notes.renfert) secs += '<section class="ml-ex">' + head('<span class="rb-logo"><img src="' + IMG.logo + '" alt=""></span>', "Renfert GmbH") + rowsOf(own) + noteOf("renfert") + "</section>";
+    EXAMPLES.forEach(function (e, ei) {
+      var l = [];
+      e.items.forEach(function (it, ii) { if (!st.exOff[ei + ":" + ii]) l.push([it[0], it[1], ii]); });
+      if (l.length) secs += '<section class="ml-ex">' + head('<span class="rb-logo rb-logo--ex" aria-hidden="true">' + e.ini + "</span>", e.name) + rowsOf(sortL(l)) + noteOf("ex" + ei) + "</section>";
+    });
+    return mailHead(st, "Ihr Messebericht von der IDS 2027", "22.03.2027") +
+      "<p>" + (name ? "Guten Tag " + esc(name) + "," : "Guten Tag,") + "</p>" +
+      "<p>Die IDS 2027 ist vorbei. Hier ist alles, was Sie sich an den Ständen gemerkt haben.</p>" +
+      secs +
+      '<button type="button" class="ml-cta" data-act="mail-open">Meine Merkliste öffnen</button>' +
+      '<p class="ml-dl">Merkliste herunterladen: <button type="button" class="ml-dl-link" data-act="dl-xlsx">Excel</button> · <button type="button" class="ml-dl-link" data-act="dl-csv">CSV</button></p>' +
+      '<p class="ml-foot">IDS online GmbH · Sie erhalten diese E-Mail, weil Sie am Messestand Inhalte gemerkt haben. Sie möchten keine Erinnerung mehr? <button type="button" class="ml-dl-link" data-act="none">Abmelden</button></p></article></div>';
+  }
+
+  // Platzhalter-Grafiken im Stil der Seite (keine fremden Bilder)
+  function ph(kind, i) {
+    var tone = ["#FFE7BD", "#D8E1E5", "#FFF3DC"][i % 3];
+    var o = '<svg viewBox="0 0 320 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><rect width="320" height="240" fill="#EEF4F6"/>';
+    if (kind === "device") {
+      var v = i % 3;
+      o += '<circle cx="250" cy="52" r="70" fill="' + tone + '"/>' +
+        '<rect x="' + (78 + v * 6) + '" y="' + (62 - v * 6) + '" width="' + (150 - v * 12) + '" height="' + (128 + v * 12) + '" rx="14" fill="#FFFFFF" stroke="#193C4D" stroke-width="3"/>' +
+        '<rect x="' + (96 + v * 6) + '" y="' + (82 - v * 6) + '" width="' + (114 - v * 12) + '" height="34" rx="6" fill="#D8E1E5"/>' +
+        '<circle cx="' + (153) + '" cy="150" r="20" fill="#FEB13D"/><circle cx="153" cy="150" r="7" fill="#FFFFFF"/>' +
+        '<rect x="62" y="196" width="196" height="8" rx="4" fill="#8F9CA3" opacity=".45"/>';
+      if (v === 0) o += '<path d="M228 120 C 268 120 276 170 296 200" fill="none" stroke="#5D737E" stroke-width="7" stroke-linecap="round"/>';
+    } else if (kind === "detail") {
+      o += '<circle cx="80" cy="190" r="90" fill="' + tone + '"/><rect x="120" y="70" width="120" height="100" rx="12" fill="#FFFFFF" stroke="#193C4D" stroke-width="3"/><circle cx="180" cy="120" r="26" fill="#FEB13D"/><circle cx="180" cy="120" r="9" fill="#FFFFFF"/>';
+    } else if (kind === "news") {
+      o += '<rect x="0" y="150" width="320" height="90" fill="' + tone + '"/><circle cx="96" cy="96" r="44" fill="#FEB13D" opacity=".9"/>' +
+        '<rect x="166" y="64" width="110" height="12" rx="6" fill="#193C4D" opacity=".75"/><rect x="166" y="88" width="84" height="10" rx="5" fill="#8F9CA3" opacity=".6"/><rect x="166" y="108" width="96" height="10" rx="5" fill="#8F9CA3" opacity=".6"/>' +
+        '<rect x="40" y="170" width="240" height="40" rx="8" fill="#FFFFFF"/><rect x="56" y="186" width="120" height="8" rx="4" fill="#D8E1E5"/>';
+    } else if (kind === "person") {
+      o = '<svg viewBox="0 0 64 64" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><rect width="64" height="64" fill="' + tone + '"/><circle cx="32" cy="25" r="11" fill="#8F9CA3"/><path d="M12 64c0-12 9-20 20-20s20 8 20 20z" fill="#8F9CA3"/>';
+    }
+    return o + "</svg>";
+  }
+  var PDF_ICO = '<svg class="sp-file-ico" viewBox="0 0 36 44" aria-hidden="true"><path d="M3 1h21l9 9v31a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2z" fill="#FFFFFF" stroke="#193C4D" stroke-width="1.6"/><path d="M24 1v9h9" fill="none" stroke="#193C4D" stroke-width="1.6"/><rect x="5" y="24" width="24" height="11" rx="2" fill="#FEB13D"/><text x="17" y="32.5" text-anchor="middle" font-size="8" font-weight="700" fill="#0E1E2F" font-family="sans-serif">PDF</text></svg>';
+  var MORE = svg(16, P.arrow, "#193C4D", "2.2");
+
+  function shell(back, backLabel, title, sub, body) {
+    if (CUR && CUR.fromSaved && CUR.sub !== "saved") { back = "saved"; backLabel = "Zurück zur Merkliste"; }
+    return '<div class="m">' +
+      '<div class="sp-top"><button type="button" class="sp-back" data-act="go" data-go="' + back + '" aria-label="' + backLabel + '">' +
+      svg(18, '<path d="M15 6l-6 6 6 6"></path>', "#0E1E2F", "2.4") + "<span>Zurück</span></button>" + menuHtml() + "</div>" +
+      (title ? '<div class="sp-title"><h1>' + title + "</h1>" + (sub ? "<p>" + sub + "</p>" : "") + "</div>" : "") +
+      body + FOOT + "</div>";
+  }
+  function exitPage(what, url) {
+    return shell("home", "Zurück zum Messebeutel", "", "",
+      '<div class="sp-exit"><span class="m-badge m-badge--ink">' + svg(26, P.ext, "#FFFFFF", "2") + "</span>" +
+      "<h2>Sie verlassen den Messebeutel: " + what + "</h2>" +
+      "<p>Dieser Link öffnet IDS.online in einem neuen Fenster. Der Messebeutel bleibt hier geöffnet.</p>" +
+      '<span class="sp-url">' + url + "</span>" +
+      '<button type="button" class="m-btn m-stretch" data-act="none">Weiter zu IDS.online</button>' +
+      '<button type="button" class="m-textlink" data-act="go" data-go="home">Im Messebeutel bleiben</button></div>');
+  }
+  // ---------- Musterbestellung (Aufbau nach dem echten Messebeutel) ----------
+  // Echte Renfert-Verbrauchsmaterialien: Fotos und Kurztexte von renfert.com (Produktseiten), sinngemäß; keine Preise, keine Artikelnummern
+  var MUSTER = [
+    { name: "GEO Modellguss-Modellierwachs", short: "Zur Modellation von Modellgussanteilen auf dem Einbettmassemodell. 75&nbsp;g.", img: "produkte/geo-modellguss-wachs.webp" },
+    { name: "picosep", short: "Dünnflüssiges Isoliermittel auf Silikonbasis, speziell für die Wachstauchtechnik.", img: "produkte/picosep.webp" },
+    { name: "Isofix 2000", short: "Gips-gegen-Gips-Isolierung für die Herstellung von Arbeitsmodellen.", img: "produkte/isofix-2000.webp" },
+    { name: "Dynex Trennscheiben", short: "Elastische, doppelt glasfaserverstärkte Trennscheiben für Edelmetall-, Nichtedelmetall- und Modellgusslegierungen.", img: "produkte/dynex.webp" }
+  ];
+  var COUNTRIES = ["Deutschland", "Österreich", "Schweiz", "Anderes Land"];
+  function mField(st, k, label, type, req, half) {
+    var id = "mb-" + st.variant + "-" + k;
+    return '<label class="m-field' + (half ? "" : "") + '" for="' + id + '"><span>' + label + (req ? ' <em class="mb-req">*</em>' : "") + '</span><input class="m-input" type="' + type + '" id="' + id + '" data-f="' + k + '" value="' + esc(st.form[k]) + '"></label>';
+  }
+  function musterPage(st) {
+    var m = st.muster, sel = m.sel;
+    if (m.done) {
+      return shell("home", "Zurück zum Messebeutel", "Musterbestellung", "Ausgewählt vom Hersteller",
+        '<div class="sp-exit"><span class="m-badge">' + svg(28, P.check, "#1B7A3D", "2.4") + "</span>" +
+        "<h2>Vielen Dank. Ihre Musteranfrage ist bei Renfert GmbH eingegangen.</h2>" +
+        '<ul class="mb-done-list">' + sel.map(function (i) { return "<li>" + MUSTER[i].name + "</li>"; }).join("") + "</ul>" +
+        "<p>Der Hersteller sendet Ihnen die Muster an die angegebene Adresse.</p>" +
+        '<button type="button" class="m-btn m-stretch" data-act="go" data-go="home">Zurück zum Messebeutel</button></div>');
+    }
+    var h = '<p class="mb-intro">IDS.online macht es Ihnen leicht, Materialien und Produkte kennenzulernen, bevor Sie sich für den Einsatz in Praxis oder Labor entscheiden. Hier fordern Sie Muster direkt beim Hersteller an.</p>';
+    if (m.info) h += '<section class="mb-info"><div class="mb-info-head"><h2>Informationen vom Hersteller</h2><button type="button" class="m-close mb-info-x" aria-label="Hinweis schließen" data-act="mb-info">' + svg(16, P.close, "#0E1E2F", "2") + "</button></div>" +
+      "<p>Sie möchten sich von der Qualität unserer Produkte selbst überzeugen? Wählen Sie die gewünschten Muster und füllen Sie das Formular aus.</p><p>Wir senden Ihnen die Muster direkt in Ihre Praxis oder Ihr Labor.</p></section>";
+    h += '<section class="mb-pick"><h2>Wählen Sie Ihre Muster</h2><p>Sie können mehr als ein Muster von diesem Hersteller auswählen.</p><div class="mb-list">' +
+      MUSTER.map(function (x, i) {
+        var on = sel.indexOf(i) >= 0;
+        return '<div class="mb-item' + (on ? " is-on" : "") + '"><span class="mb-pic mb-pic--photo"><img src="' + x.img + '" alt=""></span><div class="mb-txt"><span class="mb-name">' + x.name + '</span><span class="mb-short">' + x.short + "</span>" +
+          '<button type="button" class="mb-add" data-act="mb-pick" data-i="' + i + '" aria-pressed="' + on + '">' + (on ? svg(16, P.check, "currentColor", "2.6") + "<span>Ausgewählt</span>" : svg(16, '<path d="M12 5v14"></path><path d="M5 12h14"></path>', "currentColor", "2.4") + "<span>Hinzufügen</span>") + "</button></div></div>";
+      }).join("") + "</div></section>";
+    if (!sel.length) {
+      h += '<p class="mb-wait">Wählen Sie mindestens ein Muster, dann erscheint hier das Bestellformular.</p>';
+    } else {
+      var f = st.form, v = st.variant;
+      var areas = ["Bitte wählen", "Zahnarztpraxis", "Dentallabor", "Fachhandel"].map(function (o) { return "<option" + (f.mbArea === o ? " selected" : "") + ">" + o + "</option>"; }).join("");
+      var lands = COUNTRIES.map(function (o) { return "<option" + (f.mbLand === o ? " selected" : "") + ">" + o + "</option>"; }).join("");
+      h += '<section class="mb-form" id="mb-form-' + v + '"><h2>Ihre Musteranfrage</h2>' +
+        '<p class="mb-sel">Ausgewählt: <b>' + sel.map(function (i) { return MUSTER[i].name; }).join(", ") + "</b></p>" +
+        '<fieldset class="mb-group"><legend>Unternehmen</legend>' +
+        mField(st, "mbFirm", "Firma oder Praxis", "text", true) +
+        '<label class="m-field" for="mb-' + v + '-mbArea"><span>Tätigkeitsbereich <em class="mb-req">*</em></span><select class="m-input" id="mb-' + v + '-mbArea" data-f="mbArea">' + areas + "</select></label>" +
+        '<div class="m-grid2">' + mField(st, "mbFirst", "Vorname", "text", true) + mField(st, "mbLast", "Nachname", "text", true) + "</div>" +
+        mField(st, "mbMail", "E-Mail", "email", true) + mField(st, "mbTel", "Telefon", "tel", false) + "</fieldset>" +
+        '<fieldset class="mb-group"><legend>Versand</legend>' +
+        mField(st, "mbStreet", "Straße und Hausnummer", "text", true) +
+        '<div class="mb-plz">' + mField(st, "mbZip", "PLZ", "text", true) + mField(st, "mbCity", "Ort", "text", true) + "</div>" +
+        '<label class="m-field" for="mb-' + v + '-mbLand"><span>Land <em class="mb-req">*</em></span><select class="m-input" id="mb-' + v + '-mbLand" data-f="mbLand">' + lands + "</select></label></fieldset>" +
+        '<fieldset class="mb-group"><legend>Nachricht</legend><label class="m-field" for="mb-' + v + '-mbMsg"><span>Nachricht an den Hersteller (freiwillig)</span><textarea class="m-input" rows="3" id="mb-' + v + '-mbMsg" data-f="mbMsg">' + esc(f.mbMsg) + "</textarea></label></fieldset>" +
+        '<fieldset class="mb-group"><legend>Einwilligung</legend><label class="m-check"><input type="checkbox" id="mb-' + v + '-mbOk" data-f="mbOk"' + (f.mbOk ? " checked" : "") + '><span>Ich bin einverstanden, dass meine Angaben zur Bearbeitung der Musteranfrage an den Hersteller weitergegeben werden. <a href="#" data-act="none">Datenschutz</a></span></label></fieldset>' +
+        '<p class="m-note"><em class="mb-req">*</em> Pflichtfeld. In dieser Vorschau wird nichts gesendet.</p>' +
+        '<div class="mb-actions"><button type="button" class="m-btn" data-act="mb-send">Jetzt Muster beim Hersteller anfragen</button><button type="button" class="m-textlink" data-act="mb-cancel">Abbrechen</button></div></section>';
+    }
+    return shell("home", "Zurück zum Messebeutel", "Musterbestellung", "Ausgewählt vom Hersteller", h);
+  }
+  // Produkt-Detail im Messebeutel (Messe-Highlights und Alle Produkte): großes Foto, Name, Text, Herz
+  function productDetail(x, it, back, backLabel) {
+    return shell(back, backLabel, "", "",
+      '<div class="sp-gallery">' + photo(x, "sp-stage sp-stage--photo") + "</div>" +
+      '<div class="sp-text"><p class="sp-maker">Renfert GmbH · ' + x.cat + '</p><div class="sp-headrow"><h1 class="sp-h">' + x.name + "</h1>" + heart(it) + '</div><p class="sp-lead">' + x.short + "</p>" +
+      x.body.map(function (b) { return "<p>" + b + "</p>"; }).join("") + "</div>" +
+      '<div class="sp-actions"><button type="button" class="m-cta" data-act="s1">' + svg(22, P.mail, "currentColor", "2") + "<span>Aussteller kontaktieren</span></button></div>");
+  }
+  function subpage(st) {
+    var r = st.sub, parts = r.split(":"), key = parts[0], idx = +parts[1] || 0;
+    if (key === "hl") {
+      return shell("home", "Zurück zum Messebeutel", "Messe-Highlights", "Ausgewählt vom Hersteller",
+        '<div class="sp-list">' + HL.map(function (x, i) {
+          return '<article class="sp-card" style="cursor:default"><button type="button" class="sp-pic sp-pic--photo" data-act="go" data-go="hl-d:' + i + '" aria-label="' + esc(x.name) + '"><img src="' + x.img + '" alt=""></button>' +
+            '<span class="sp-body"><span class="sp-name">' + x.name + '</span><span class="sp-short">' + x.short + "</span>" +
+            '<span class="sp-foot"><a href="#" class="sp-more" data-act="go" data-go="hl-d:' + i + '">Zu den Produktdetails ' + MORE + "</a>" + heart({ id: "h:" + i, label: x.name, go: "hl-d:" + i }) + "</span></span></article>";
+        }).join("") + "</div>");
+    }
+    if (key === "hl-d") {
+      return productDetail(HL[idx], { id: "h:" + idx, label: HL[idx].name, go: "hl-d:" + idx }, "hl", "Zurück zu den Messe-Highlights");
+    }
+    if (key === "pr") {
+      return shell("home", "Zurück zum Messebeutel", "Alle Produkte", "Alle Produkte von Renfert",
+        prSearch(st) + '<div class="pr-area">' + prArea(st) + "</div>");
+    }
+    if (key === "prg") {
+      var gname = parts[1] === "all" ? "Alle Produkte" : GROUPS[idx].name, gn = parts[1] === "all" ? PRODUCTS.length : GROUPS[idx].items.length;
+      return shell("pr", "Zurück zu den Produktgruppen", gname, nProd(gn) + " von Renfert",
+        prSearch(st) + '<div class="pr-area">' + prArea(st) + "</div>");
+    }
+    if (key === "pr-d") {
+      var pb = st.prBack || "pr";
+      return productDetail(PRODUCTS[idx], { id: "r:" + idx, label: PRODUCTS[idx].name, go: "pr-d:" + idx }, pb, pb === "pr" ? "Zurück zu allen Produkten" : "Zurück zur Produktliste");
+    }
+    if (key === "kat") {
+      var en = st.lang === "English", suf = en ? " (EN)" : " (DE)";
+      return shell("home", "Zurück zum Messebeutel", "PDF Kataloge", "Aktuelle Kataloge im pdf-Format",
+        '<label class="sp-lang"><span>Sprache der Kataloge</span><select id="kat-lang-' + st.variant + '" data-lang="1"><option' + (en ? "" : " selected") + ">Deutsch</option><option" + (en ? " selected" : "") + ">English</option></select></label>" +
+        '<div class="sp-list">' + KAT.map(function (t) {
+          return '<div class="sp-file"><a href="#" class="sp-file-link" data-act="none">' + PDF_ICO + "<span>" + t + suf + "</span></a>" + heart({ id: "k:" + t + suf, label: t + suf, go: "kat" }) + "</div>";
+        }).join("") + "</div>");
+    }
+    if (key === "ap") {
+      return shell("home", "Zurück zum Messebeutel", "Ansprechpartner", "",
+        '<div class="sp-list">' + PEOPLE.map(function (x) {
+          return '<article class="sp-person"><div class="sp-person-top"><span class="sp-photo">' + ph("person", x.hue) + "</span>" +
+            '<div><div class="sp-person-name">' + x.n + '</div><div class="sp-person-role">' + x.r + "</div></div>" + heart({ id: "p:" + x.n, label: x.n, go: "ap" }) + "</div>" +
+            '<div class="sp-person-foot"><span class="sp-chip">' + x.reg + '</span><button type="button" class="sp-contact" data-act="s1" data-to="' + x.n + '">Hersteller kontaktieren »</button></div></article>';
+        }).join("") + "</div>");
+    }
+    if (key === "news") {
+      return shell("home", "Zurück zum Messebeutel", "Hersteller News", "Die neusten News vom Hersteller",
+        '<div class="sp-list">' + NEWS.map(function (x, i) {
+          return '<article class="sp-card" style="cursor:default"><span class="sp-pic">' + ph("news", i) + "</span>" +
+            '<span class="sp-body"><span class="sp-date">' + x.d + '</span><span class="sp-name">' + x.t + '</span><span class="sp-short sp-clamp">' + x.teaser + "</span>" +
+            '<span class="sp-foot"><a href="#" class="sp-more" data-act="go" data-go="news-d:' + i + '">Zu den News ' + MORE + "</a>" + heart({ id: "n:" + i, label: x.t, go: "news-d:" + i }) + "</span></span></article>";
+        }).join("") + "</div>");
+    }
+    if (key === "news-d") {
+      var n = NEWS[idx];
+      return shell("news", "Zurück zu den Hersteller News", "", "",
+        '<div class="sp-stage">' + ph("news", idx) + "</div>" +
+        '<div class="sp-text"><span class="sp-date">' + n.d + '</span><div class="sp-headrow"><h1 class="sp-h">' + n.t + "</h1>" + heart({ id: "n:" + idx, label: n.t, go: "news-d:" + idx }) + "</div>" + n.body.map(function (b) { return "<p>" + b + "</p>"; }).join("") + "</div>" +
+        '<div class="sp-actions"><button type="button" class="m-cta" data-act="s1">' + svg(22, P.mail, "currentColor", "2") + "<span>Aussteller kontaktieren</span></button></div>");
+    }
+    if (key === "ex") {
+      var ei = +parts[1], ii = +parts[2], E = EXAMPLES[ei], it = E.items[ii], kind = it[0], tx = EX_TEXT[ei + ":" + ii] || [], on = !st.exOff[ei + ":" + ii];
+      var exh = '<button type="button" class="sp-heart hb" data-act="ex-heart" data-ex="' + ei + ":" + ii + '" aria-pressed="' + on + '" aria-label="' + esc(it[1]) + (on ? " gemerkt" : " merken") + '"><span>' + heartIcon(on) + "</span></button>";
+      if (kind === "k") return shell("saved", "Zurück zur Merkliste", "PDF Kataloge", "Aktuelle Kataloge von " + E.name,
+        '<div class="sp-list"><div class="sp-file"><a href="#" class="sp-file-link" data-act="none">' + PDF_ICO + "<span>" + esc(it[1]) + "</span></a>" + exh + "</div></div>" +
+        '<div class="sp-text">' + tx.map(function (b) { return "<p>" + b + "</p>"; }).join("") + "</div>");
+      if (kind === "h") return shell("saved", "Zurück zur Merkliste", "", "",
+        '<div class="sp-gallery"><div class="sp-stage">' + ph("device", ei + 1) + "</div></div>" +
+        '<div class="sp-text"><p class="sp-maker">' + E.name + '</p><div class="sp-headrow"><h1 class="sp-h">' + esc(it[1]) + "</h1>" + exh + '</div><p class="sp-lead">' + tx[0] + "</p>" +
+        tx.slice(1).map(function (b) { return "<p>" + b + "</p>"; }).join("") + "</div>" +
+        '<div class="sp-actions"><button type="button" class="m-outline" data-act="none">Zum Produkt</button></div>');
+      return shell("saved", "Zurück zur Merkliste", "", "",
+        '<div class="sp-stage">' + ph("news", ei + 1) + "</div>" +
+        '<div class="sp-text"><span class="sp-date">' + E.name + " · Februar 2027</span>" + '<div class="sp-headrow"><h1 class="sp-h">' + esc(it[1]) + "</h1>" + exh + "</div>" + tx.map(function (b) { return "<p>" + b + "</p>"; }).join("") + "</div>");
+    }
+    if (key === "muster") return musterPage(st);
+    if (key === "ueber") {
+      return shell("home", "Zurück zum Messebeutel", "Über Renfert", "",
+        '<div class="ab-head"><span class="ab-logo"><img src="' + IMG.logo + '" alt="Renfert"></span><span class="ab-name"><b>Renfert GmbH</b>Wir wollen unseren Kunden die Arbeit erleichtern und einen optimalen Workflow ermöglichen.</span></div>' +
+        '<div class="sp-text">' + ABOUT.map(function (b) { return "<p>" + b + "</p>"; }).join("") + "</div>" +
+        '<dl class="ab-facts"><div><dt>Sitz</dt><dd>Hilzingen, Deutschland</dd></div><div><dt>Gegründet</dt><dd>1925</dd></div><div><dt>Website</dt><dd>www.renfert.com</dd></div></dl>' +
+        '<section class="ab-cats" aria-label="Kategorien"><h2>Kategorien</h2><ul>' + ABOUT_CATS.map(function (c) { return "<li>" + esc(c) + "</li>"; }).join("") + "</ul></section>");
+    }
+    if (key === "saved") {
+      var titleBox = '<div class="sp-title"><div class="rb-titlerow"><h1>Ihre Merkliste</h1>' +
+        '<button type="button" class="dl-ico" data-act="dl" aria-label="Merkliste herunterladen" title="Merkliste herunterladen">' + svg(18, P.dl, "#193C4D", "2.2") + "</button></div>" +
+        "<p>Ihr persönlicher Messebericht · IDS 2027</p></div>";
+      if (!st.saved.length && !st.notes.renfert) {
+        return shell("home", "Zurück zum Messebeutel", "Ihre Merkliste", "Ihr persönlicher Messebericht · IDS 2027",
+          '<div class="sp-exit"><span class="m-badge">' + svg(26, P.heart, "#193C4D", "2") + "</span>" +
+          "<h2>Noch nichts gespeichert</h2>" +
+          "<p>Tippen Sie auf ein Herz, um Aussteller, Kataloge, Messe-Highlights, News oder Ansprechpartner zu merken. Sie finden sie dann hier.</p>" +
+          (st.known ? "" : '<button type="button" class="m-btn m-stretch" data-act="none">Anmelden bei IDS.online</button>') +
+          '<button type="button" class="m-textlink" data-act="go" data-go="home">Zurück zum Messebeutel</button></div>');
+      }
+      // Einträge je Aussteller als flache Liste, feste Reihenfolge der Art; Filter-Chips oben
+      var ORDER = "khrnp";
+      var own = st.saved.filter(function (x) { return x.id.charAt(0) !== "a"; }).map(function (x, i) { return { t: x.id.charAt(0), x: x, i: i }; });
+      own.sort(function (p, q) { return (ORDER.indexOf(p.t) - ORDER.indexOf(q.t)) || (p.i - q.i); });
+      var renfertSaved = isSaved(st, "a:renfert") || !!st.notes.renfert;
+      var exLists = EXAMPLES.map(function (e, ei) {
+        var l = [];
+        e.items.forEach(function (it, ii) { if (!st.exOff[ei + ":" + ii]) l.push({ t: it[0], it: it, ii: ii }); });
+        l.sort(function (p, q) { return (ORDER.indexOf(p.t) - ORDER.indexOf(q.t)) || (p.ii - q.ii); });
+        return l;
+      });
+      var cnt = { k: 0, h: 0, r: 0, n: 0, p: 0, a: 0 };
+      own.forEach(function (o) { cnt[o.t]++; });
+      exLists.forEach(function (l) { l.forEach(function (o) { cnt[o.t]++; }); });
+      if (renfertSaved) cnt.a++;
+      st.saved.forEach(function (x) { if (x.id.charAt(0) === "a" && x.id !== "a:renfert") cnt.a++; });
+      var CHIPS = [["k", "Kataloge"], ["h", "Highlights"], ["r", "Produkte"], ["n", "News"], ["p", "Ansprechpartner"], ["a", "Aussteller"]];
+      var f = st.filt || "all";
+      if (f !== "all" && !cnt[f]) f = st.filt = "all";
+      var total = cnt.k + cnt.h + cnt.r + cnt.n + cnt.p + cnt.a;
+      var chips = '<div class="rb-chips" role="group" aria-label="Merkliste filtern">' +
+        '<button type="button" class="rb-chip" data-act="filt" data-filt="all" aria-pressed="' + (f === "all") + '">Alle <small>' + total + "</small></button>" +
+        CHIPS.filter(function (c) { return cnt[c[0]] > 0; }).map(function (c) {
+          return '<button type="button" class="rb-chip" data-act="filt" data-filt="' + c[0] + '" aria-pressed="' + (f === c[0]) + '">' + c[1] + " <small>" + cnt[c[0]] + "</small></button>";
+        }).join("") + "</div>";
+      var KIND = { k: "Katalog", h: "Highlight", r: "Produkt", n: "News", p: "Kontakt" };
+      function meta(date, n, ex) {
+        return '<span class="rb-meta"><span>Besucht am ' + date + (n ? " · " + n + (n === 1 ? " Eintrag" : " Einträge") : "") + "</span>" + (ex ? '<span class="rb-tag">Beispiel</span>' : "") + "</span>";
+      }
+      function rows(list) { return list.length ? '<ul class="rb-rows">' + list.join("") + "</ul>" : ""; }
+      // Renfert: was im Klickdummy wirklich gemerkt wurde; der Aussteller selbst ist das Herz im Abschnittskopf
+      var rShow = f === "all" ? (own.length || renfertSaved) : f === "a" ? renfertSaved : own.some(function (o) { return o.t === f; });
+      var renfert = !rShow ? "" : '<section class="rb-sec" aria-label="Renfert GmbH"><div class="rb-head"><span class="rb-logo"><img src="' + IMG.logo + '" alt=""></span>' +
+        '<div class="rb-name"><button type="button" data-act="go" data-go="home">Renfert GmbH</button>' + meta("16.03.2027", own.length, false) + "</div>" +
+        heart({ id: "a:renfert", label: "Renfert GmbH", go: "home" }) + "</div>" +
+        (f === "a" ? "" : rows(own.filter(function (o) { return f === "all" || o.t === f; }).map(function (o) {
+          return '<li class="rb-row"><span class="rb-kind">' + KIND[o.t] + '</span><button type="button" class="rb-link" data-act="go" data-from="saved" data-go="' + o.x.go + '"><span>' + esc(o.x.label) + "</span>" + MORE + "</button>" + heart(o.x) + "</li>";
+        }))) + noteFoot(st, "renfert") + "</section>";
+      // Beispiel-Aussteller: besucht, aber nicht selbst gemerkt (darum nicht unter „Aussteller“)
+      var ex = f === "a" ? "" : EXAMPLES.map(function (e, ei) {
+        var l = exLists[ei].filter(function (o) { return f === "all" || o.t === f; });
+        if (!l.length) return "";
+        return '<section class="rb-sec" aria-label="' + e.name + '"><div class="rb-head"><span class="rb-logo rb-logo--ex" aria-hidden="true">' + e.ini + "</span>" +
+          '<div class="rb-name"><strong>' + e.name + "</strong>" + meta(e.date, exLists[ei].length, true) + "</div></div>" +
+          rows(l.map(function (o) {
+            return '<li class="rb-row"><span class="rb-kind">' + KIND[o.t] + '</span><button type="button" class="rb-link" data-act="go" data-from="saved" data-go="ex:' + ei + ":" + o.ii + '"><span>' + esc(o.it[1]) + "</span>" + MORE + "</button>" +
+              '<button type="button" class="sp-heart hb" data-act="ex-heart" data-ex="' + ei + ":" + o.ii + '" aria-pressed="true" aria-label="' + esc(o.it[1]) + ' gemerkt"><span>' + heartIcon(true) + "</span></button></li>";
+          })) + noteFoot(st, "ex" + ei) + "</section>";
+      }).join("");
+      var acct = !st.known ? "" : st.acct ?
+        '<p class="rb-acct rb-acct--ok" role="status">' + svg(16, P.check, "#1B7A3D", "2.4") + "<span>Ihr IDS.online-Konto ist angelegt.</span></p>" :
+        '<section class="rb-acct rb-acct--top" aria-label="Merkliste sichern">' + svg(22, P.lock, "#0E1E2F", "2") + '<span><b>Merkliste dauerhaft sichern</b>Optional: Mit einem Passwort wird daraus Ihr IDS.online-Konto.</span><button type="button" class="m-btn" data-act="pw">Passwort vergeben</button></section>';
+      return shell("home", "Zurück zum Messebeutel", "", "", titleBox + acct + chips + renfert + ex);
+    }
+    if (key === "mail") return mailPage(st);
+    if (key === "inbox") return inboxPage(st);
+    if (key === "mail2") return reminderPage(st);
+    if (key === "scan") return scanPage(st);
+    return page(st.variant);
+  }
+  var PREMIUM_ONLY = { muster: 1, hl: 1, "hl-d": 1, ap: 1, news: 1, "news-d": 1 };
+  function content(st) { CUR = st; return st.sub === "home" ? page(st.variant) : subpage(st); }
+
+  // ---------- Ebenen: Kontakt Schritt 1–3, Fertig, Premium-Hinweis ----------
+  var PREMIUM = {
+    highlights: ["Messe-Highlights"],
+    kontakt: ["Ansprechpartner"],
+    news: ["Hersteller News"],
+    muster: ["Die Musterbestellung"]
+  };
+  var PRESETS = [
+    ["kontakt", "Bitte um Kontakt", "Hallo, bitte kontaktieren Sie mich. Ich interessiere mich für Ihre Produkte."]
+  ];
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function field(id, f, label, type) {
+    return '<label class="m-field"><span>' + label + '</span><input class="m-input" type="' + type + '" id="' + id + "-" + f.k + '" data-f="' + f.k + '" value="' + esc(f.v) + '"></label>';
+  }
+  var EXHIBITOR = "Renfert GmbH";
+  // Schritt 2: Meldung zur Bestätigungs-E-Mail (Herz "h", Kontakt "s")
+  function notice(st, kind) {
+    var a = st.email ? "<b>" + esc(st.email) + "</b>" : "Ihre Adresse", t;
+    if (kind === "h") t = "Gemerkt. Link zur Merkliste gesendet an " + a + ".";
+    else if (st.verified) t = "Ihre Anfrage wurde an " + EXHIBITOR + " gesendet.";
+    else t = "E-Mail gesendet an " + a + ". Bitte dort bestätigen, dann geht Ihre Anfrage an " + EXHIBITOR + ".";
+    var ok = kind === "s" && st.verified;
+    return '<p class="m-known m-notice" role="status">' + svg(18, ok ? P.check : P.mail, ok ? "#1B7A3D" : "#193C4D", "2.2") + "<span>" + t + "</span></p>";
+  }
+  // Schritt 2: darunter die Angaben (nur wenn noch nicht da), sonst nur Schließen
+  var MAIL_LINK = '<button type="button" class="sv-sim" data-act="go" data-go="mail"><span class="pv-tag">Vorschau</span>E-Mail ansehen</button>';
+  function step2Body(st, id, act) {
+    var ml = act === "h-done" ? MAIL_LINK : "";
+    if (!st.askInfo) return '<button type="button" class="m-btn m-stretch" data-act="page">Schließen</button>' + ml;
+    var d = st.form, aopts = ["Bitte wählen", "Zahnarztpraxis", "Dentallabor", "Fachhandel"].map(function (o) { return "<option" + (d.area === o ? " selected" : "") + ">" + o + "</option>"; }).join("");
+    return '<div class="m-form"><div class="m-intro"><h2>Fast fertig: Wer sind Sie?</h2><p class="m-what">Freiwillig, für den Aussteller.</p></div>' +
+      '<div class="m-grid2">' + field(id, { k: "first", v: d.first }, "Vorname", "text") + field(id, { k: "last", v: d.last }, "Nachname", "text") + "</div>" +
+      field(id, { k: "firm", v: d.firm }, "Firma", "text") +
+      '<label class="m-field"><span>Tätigkeitsbereich</span><select class="m-input" id="' + id + '-area" data-f="area">' + aopts + "</select></label>" +
+      '<div class="m-actions"><button type="button" class="m-back" data-act="' + act + '">Später</button><button type="button" class="m-btn" data-act="' + act + '">Speichern</button></div></div>' + ml;
+  }
+  function layer(st, id) {
+    var v = st.view, d = st.form;
+    if (v === "page") return "";
+    var pinfo = v.indexOf("p-") === 0 ? PREMIUM[v.slice(2)] : null;
+    var step2 = v === "h2" || v === "s2";
+    var title = v === "note" ? "Notiz zu " + EXHIBITOR : v === "dl" ? "Merkliste herunterladen" : pinfo ? "Nur im Premium-Profil" : v === "pw" ? "Passwort vergeben" : (step2 && st.askInfo) ? "Fast fertig: Wer sind Sie?" : (v === "h1" || v === "h2" || v === "hdone") ? "Für später merken" : "Aussteller kontaktieren";
+    var closeBtn = '<button type="button" class="m-close" aria-label="Schließen" data-act="page">' + svg(18, P.close, "#0E1E2F", "2") + "</button>";
+    var h = '<div class="m-layer"><section class="m-sheet" role="dialog" aria-modal="true" aria-label="' + title + '">' +
+      (step2 ? '<div class="m-sheet-head m-sheet-head--top">' + notice(st, v.charAt(0)) + closeBtn + "</div>" : '<div class="m-sheet-head"><h2>' + title + "</h2>" + closeBtn + "</div>");
+    if (v === "note") {
+      h += '<div class="nt-sheet">' + noteField(st.noteSheet || { text: "", rec: false }, "sheet", id + "-note") +
+        '<button type="button" class="m-btn m-stretch" data-act="nt-sheet-save">Speichern</button>' +
+        '<p class="m-note">Nur für Sie sichtbar. Sie finden die Notiz in Ihrer Merkliste.</p></div>';
+    } else if (v === "dl") {
+      h += '<div class="dl-rows">' +
+        '<button type="button" class="dl-row" data-act="dl-xlsx"><span class="m-ico">' + svg(22, P.dl, "#0E1E2F", "2") + "</span><span>Excel-Liste (.xlsx)</span></button>" +
+        '<button type="button" class="dl-row" data-act="dl-csv"><span class="m-ico">' + svg(22, P.dl, "#0E1E2F", "2") + "</span><span>CSV-Datei (.csv)</span></button></div>" +
+        '<p class="m-note">Enthält je Eintrag: Aussteller, Art, Titel, Link, Datum des Besuchs und Ihre Notizen.</p>' +
+        '<button type="button" class="m-textlink dl-cancel" data-act="page">Abbrechen</button>';
+    } else if (pinfo) {
+      h += '<div class="m-center"><span class="m-badge m-badge--ink">' + svg(26, P.lock, "#FFFFFF", "2") + "</span>" +
+        "<p>" + pinfo[0] + " gibt es nur im Premium-Profil. So sieht dieser Bereich bei anderen Herstellern aus:</p>" +
+        '<a href="#" class="m-example" data-act="none"><span>Beispiel ansehen</span>' + svg(20, P.ext, "currentColor", "2") + "</a>" +
+        '<button type="button" class="m-outline" data-act="page">Premium-Profil buchen</button>' +
+        '<button type="button" class="m-textlink" data-act="page">Schließen</button></div>';
+    } else if (v === "h1") {
+      var pd = st.pending || { id: "a:", label: "" };
+      h += '<div class="m-form"><p class="m-what">' + (pd.note ? "Ihre Notiz zu <b>‚" + EXHIBITOR + "‘</b> wird gespeichert." : TYPES[pd.id.charAt(0)] + " <b>‚" + esc(pd.label) + "‘</b> wird gemerkt.") + "</p>" +
+        field(id, { k: "email", v: d.email }, "E-Mail-Adresse", "email") +
+        '<label class="m-check"><input type="checkbox" id="' + id + '-mconsent" data-f="mconsent"' + (d.mconsent ? " checked" : "") + '><span>Ich bin einverstanden, dass IDS.online meine E-Mail-Adresse speichert, um meine Merkliste bereitzuhalten. <a href="#" data-act="none">Datenschutz</a></span></label>' +
+        '<button type="button" class="m-btn" data-act="h-next">Weiter</button></div>';
+    } else if (v === "h2") {
+      h += step2Body(st, id, "h-done");
+    } else if (v === "hdone") {
+      h += '<div class="m-center" style="padding-top:8px"><span class="m-badge">' + svg(28, P.heart, "#193C4D", "2.2", ' style="fill:#FEB13D;stroke:#FEB13D"') + "</span>" +
+        "<p>Gemerkt. Sie finden alles in Ihrer Merkliste.</p>" +
+        '<button type="button" class="m-btn m-stretch" data-act="page">Schließen</button>' +
+        '<button type="button" class="m-textlink" data-act="go" data-go="saved">Zur Merkliste</button></div>';
+    } else if (v === "pw") {
+      h += '<div class="m-form"><label class="m-field" for="' + id + '-pw"><span>Passwort</span><input class="m-input" type="password" id="' + id + '-pw" data-f="pw" value="' + esc(d.pw) + '" autocomplete="new-password"><span class="m-help">Mindestens 8 Zeichen.</span></label>' +
+        '<button type="button" class="m-btn" data-act="pw-ok">Konto anlegen</button></div>';
+    } else if (v === "s1") {
+      h += '<div class="m-form">' + (d.to ? '<p class="m-to">An: <b>' + esc(d.to) + "</b> (Renfert GmbH)</p>" : "") + field(id, { k: "email", v: d.email }, "E-Mail-Adresse", "email") +
+        '<div class="m-field"><label for="' + id + '-message">Nachricht</label>' +
+        '<div class="m-msg"><textarea class="m-input" rows="3" id="' + id + '-message" data-f="message" placeholder="Eigene Nachricht schreiben …">' + esc(d.message) + "</textarea>" + PRESETS.map(function (p) {
+          return '<button type="button" class="m-preset" data-act="preset" data-key="' + p[0] + '" aria-pressed="' + (d.preset === p[0]) + '"><b>Oder Vorschlag antippen:</b><span>' + p[2] + "</span></button>";
+        }).join("") + "</div></div>" +
+        '<label class="m-check"><input type="checkbox" id="' + id + '-consent" data-f="consent"' + (d.consent ? " checked" : "") + '><span>Ich bin einverstanden, dass meine Angaben zur Kontaktaufnahme an den Aussteller weitergegeben werden. <a href="#" data-act="none">Datenschutz</a></span></label>' +
+        '<button type="button" class="m-btn" data-act="c-next">Weiter</button></div>';
+    } else if (v === "s2") {
+      h += step2Body(st, id, "c-done");
+    } else if (v === "done") {
+      h += '<div class="m-center" style="padding-top:8px"><span class="m-badge">' + svg(28, P.check, "#1B7A3D", "2.4") + "</span>" +
+        "<p>" + (st.verified ? "Danke. Ihre Anfrage wurde an " + EXHIBITOR + " gesendet." : "Danke. Ihre Anfrage wird gesendet, sobald Sie Ihre E&#8209;Mail-Adresse bestätigt haben.") + "</p>" +
+        '<button type="button" class="m-btn m-stretch" data-act="page">Schließen</button></div>';
+    }
+    return h + "</section></div>";
+  }
+
+  // ---------- Zustand je Telefon (nur im Speicher) ----------
+  var phones = {};
+  function freshPhone(variant) { return { variant: variant, view: "page", sub: "home", pic: 0, lang: "Deutsch", form: { to: "", email: "anna.beispiel@praxis-beispiel.de", message: "", preset: "", consent: false, first: "", last: "", firm: "", area: "Bitte wählen", mbFirm: "", mbArea: "Bitte wählen", mbFirst: "", mbLast: "", mbMail: "", mbTel: "", mbStreet: "", mbZip: "", mbCity: "", mbLand: "Deutschland", mbMsg: "", mbOk: false, mconsent: false, pw: "" }, muster: { sel: [], info: true, done: false }, known: false, email: "", verified: false, reqs: 0, askInfo: false, saved: [], pending: null, acct: false, pwHide: false, exOff: {}, filt: "all", touched: false, notes: {}, noteOpen: {}, noteEdit: null, noteSheet: null, prQ: "", prBack: "pr" }; }
+  // Ablauf: Schritt n mit vorbefülltem Zustand (ab 3: E-Mail bekannt, drei Einträge bei Renfert gemerkt)
+  function demoSaved(variant) {
+    if (variant === "premium") return [
+      { id: "k:Produktkatalog 2027 (DE)", label: "Produktkatalog 2027 (DE)", go: "kat" },
+      { id: "h:0", label: "SILENT powerCAM EC", go: "hl-d:0" },
+      { id: "p:Tobias Muster", label: "Tobias Muster", go: "ap" }];
+    return [
+      { id: "a:renfert", label: "Renfert GmbH", go: "home" },
+      { id: "k:Produktkatalog 2027 (DE)", label: "Produktkatalog 2027 (DE)", go: "kat" },
+      { id: "k:Highlightfolder IDS 2027 (DE)", label: "Highlightfolder IDS 2027 (DE)", go: "kat" }];
+  }
+  // Unberührter Zustand (nichts gemerkt, nichts entfernt): Merkliste und Mails öffnen mit dem Beispielzustand
+  function seedDemo(st) {
+    if (st.touched) return;
+    st.known = true; st.email = DEMO_MAIL; st.form.email = DEMO_MAIL; st.form.mconsent = true;
+    st.saved = demoSaved(st.variant); st.exOff = {};
+  }
+  function story(n) {
+    var k = TIERS[ui.tier], prev = phones[k], st = phones[k] = freshPhone(k);
+    if (n === 1) st.sub = "scan";
+    if (n >= 3) {
+      seedDemo(st);
+      // Merkliste bleibt zwischen den Schritten 3 bis 5 erhalten: was in der Merkliste entfernt wurde, fehlt auch in der Erinnerungs-Mail
+      if (prev && prev.touched) { st.touched = true; st.known = prev.known; st.email = prev.email; st.form.email = prev.form.email; st.form.mconsent = prev.form.mconsent; st.saved = prev.saved.slice(); st.exOff = Object.assign({}, prev.exOff); st.notes = Object.assign({}, prev.notes); }
+      st.sub = n === 3 ? "mail" : "saved";
+      if (n >= 4) st.verified = true;
+      if (n === 5) st.view = "pw";
+    }
+    mount(k);
+    if (window.innerWidth < 700) window.scrollTo(0, 0);
+    if (n === 5) {
+      var bar = slot(k).querySelector(".rb-acct");
+      if (bar) {
+        if (window.innerWidth < 700) window.scrollTo(0, Math.max(0, bar.getBoundingClientRect().bottom + window.scrollY - window.innerHeight + 24));
+        else { var sc = slot(k).querySelector(".scroller"); sc.scrollTop = sc.scrollHeight; updateHint(k); }
+      }
+    }
+  }
+  function stepOf(st) {
+    if (st.sub === "scan") return 1;
+    if (st.sub === "mail" || st.sub === "inbox" || st.sub === "mail2") return 3;
+    if (st.sub === "saved") return (st.view === "pw" || st.acct) ? 5 : 4;
+    return 2;
+  }
+  function syncFlow() {
+    var st = phones[TIERS[ui.tier]]; if (!st) return;
+    var n = stepOf(st), stage = document.getElementById("stage");
+    document.querySelectorAll(".pv-seg--flow button").forEach(function (b) { b.setAttribute("aria-pressed", String(+b.getAttribute("data-step") === n)); });
+    var scan = n === 1;
+    if (stage.classList.contains("is-scan") !== scan) { stage.classList.toggle("is-scan", scan); if (typeof layout === "function") layout(); }
+  }
+  ["lock", "msb", "premium"].forEach(function (k) { phones[k] = freshPhone(k); });
+  // Ansicht -> Telefon
+  var TIERS = { "basic-vorschau": "lock", "basic": "msb", "premium": "premium" };
+  var ui = { tier: tierFromHash() || "basic-vorschau" };
+  // Angaben gelten als da, sobald eines der vier Felder ausgefüllt ist; sonst werden sie bei der nächsten Gelegenheit wieder angeboten
+  function infoGiven(st) { var f = st.form; return !!(f.first.trim() || f.last.trim() || f.firm.trim() || f.area !== "Bitte wählen"); }
+  function tierFromHash() { var h = (location.hash || "").replace("#", ""); if (h === "basis" || h === "basic") return "basic-vorschau"; return TIERS[h] ? h : null; }
+
+  function slot(k) { return document.getElementById("slot-" + k); }
+  function mount(k) {
+    var screen = slot(k).querySelector("[data-screen]");
+    screen.innerHTML = STATUS + '<div class="scroller">' + content(phones[k]) + '</div><div class="more-hint" aria-hidden="true"><span>' + svg(14, '<path d="M6 9l6 6 6-6"></path>', "#193C4D", "2.2") + '</span></div><button type="button" class="nfab" data-act="nt-sheet" aria-label="Notiz zu ' + EXHIBITOR + '" hidden>' + svg(22, P.pen, "#FFFFFF", "2") + '<span class="nfab-dot" aria-hidden="true" hidden></span></button><div class="layer-host"></div><div class="toast" role="status" aria-live="polite"></div><div class="m-home" aria-hidden="true"><span></span></div>';
+    screen.querySelector(".scroller").addEventListener("scroll", function () { updateHint(k); });
+    nxFit(screen);
+    drawLayer(k);
+  }
+  function render(k, keepScroll) {
+    var sc = slot(k).querySelector(".scroller"), top = sc.scrollTop;
+    sc.innerHTML = content(phones[k]);
+    nxFit(sc); growNote(sc.querySelector('textarea[data-note="inline"]'));
+    if (keepScroll) sc.scrollTop = top;
+    else { sc.scrollTop = 0; if (window.innerWidth < 700 && !slot(k).hidden) window.scrollTo(0, 0); }
+    updateHint(k);
+    pgChipScroll(k);
+    syncFab(k);
+    syncFlow();
+  }
+  function go(k, route, from) {
+    var st = phones[k];
+    if (PREMIUM_ONLY[route.split(":")[0]] && st.variant !== "premium") return;
+    var backTo = route === "saved" && st.fromSaved && st.sub !== "saved";
+    if (from === "saved" && st.sub === "saved") { st.fromSaved = true; st.savedTop = window.innerWidth < 700 ? window.scrollY : slot(k).querySelector(".scroller").scrollTop; }
+    else st.fromSaved = false;
+    var r0 = route.split(":")[0], c0 = st.sub.split(":")[0];
+    if (r0 === "pr-d" && (c0 === "pr" || c0 === "prg")) st.prBack = st.sub;
+    if ((r0 === "pr" || r0 === "prg") && c0 !== "pr-d") st.prQ = "";
+    if (route === "muster" && st.muster.done) st.muster = { sel: [], info: true, done: false };
+    st.sub = route; st.pic = 0; st.view = "page";
+    if (route === "saved" && !backTo) st.filt = "all";
+    if (route === "saved" || route === "mail" || route === "inbox" || route === "mail2") seedDemo(st);
+    var t = slot(k).querySelector(".toast"); if (t) { clearTimeout(toastTimers[k]); t.classList.remove("on"); }
+    drawLayer(k);
+    render(k);
+    if (backTo) { var sy = st.savedTop || 0; if (window.innerWidth < 700) window.scrollTo(0, sy); else slot(k).querySelector(".scroller").scrollTop = sy; updateHint(k); }
+    var h = slot(k).querySelector(".sp-back, .m-menu-btn");
+    if (h && window.innerWidth >= 700) { try { h.focus({ preventScroll: true }); } catch (e) {} }
+  }
+  // Notiz-Knopf: sichtbar auf Profil und Unterseiten, solange kein Blatt offen ist; Punkt, wenn es eine Notiz gibt
+  var NO_FAB = { saved: 1, mail: 1, inbox: 1, mail2: 1, scan: 1 };
+  function syncFab(k) {
+    var st = phones[k], scr = slot(k).querySelector("[data-screen]"), b = scr && scr.querySelector(".nfab"); if (!b) return;
+    var mine = !NO_FAB[st.sub] && st.sub.indexOf("ex:") !== 0, on = mine && st.view === "page";
+    b.hidden = !on; scr.classList.toggle("has-fab", mine);
+    b.querySelector(".nfab-dot").hidden = !st.notes.renfert;
+  }
+  function updateHint(k) {
+    var s = slot(k); if (!s || s.hidden) return;
+    var hint = s.querySelector(".more-hint"); if (!hint) return;
+    var more;
+    if (window.innerWidth < 700) { var d = document.documentElement; more = window.scrollY + window.innerHeight < d.scrollHeight - 6; }
+    else { var sc = s.querySelector(".scroller"); more = sc.scrollTop + sc.clientHeight < sc.scrollHeight - 6; }
+    hint.classList.toggle("on", more);
+  }
+  // E-Mail: Formatprüfung (nur wenn etwas eingetragen ist, damit sich der Klickdummy weiter durchklicken lässt)
+  function mailOk(k, s) {
+    var val = phones[k].form.email.trim();
+    if (!val || /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(val)) return true;
+    var inp = s.querySelector('.layer-host input[data-f="email"]');
+    if (inp) {
+      inp.setAttribute("aria-invalid", "true");
+      var lab = inp.closest(".m-field");
+      if (lab && !lab.querySelector(".m-err")) { var er = document.createElement("span"); er.className = "m-err"; er.setAttribute("role", "alert"); er.textContent = "Bitte prüfen Sie die E-Mail-Adresse, zum Beispiel name@praxis.de."; lab.appendChild(er); }
+      try { inp.focus({ preventScroll: true }); } catch (err) {}
+    }
+    return false;
+  }
+  var toastTimers = {};
+  function toast(k, text, ms) {
+    var t = slot(k).querySelector(".toast"); if (!t) return;
+    t.textContent = text || "In dieser Vorschau nicht verknüpft";
+    t.classList.remove("has-link");
+    t.classList.add("on");
+    clearTimeout(toastTimers[k]);
+    toastTimers[k] = setTimeout(function () { t.classList.remove("on"); }, ms || 2000);
+  }
+  function hideToast(k) { var t = slot(k).querySelector(".toast"); if (t) { clearTimeout(toastTimers[k]); t.classList.remove("on", "has-link"); } }
+  function focusIn(k, sel) { var el = slot(k).querySelector(sel); if (el) { try { el.focus({ preventScroll: true }); } catch (err) {} } }
+  function drawLayer(k) {
+    var host = slot(k).querySelector(".layer-host");
+    host.innerHTML = layer(phones[k], "f-" + k);
+    growNote(host.querySelector('textarea[data-note="sheet"]'));
+    var first = host.querySelector("input, textarea, select") || host.querySelector(".m-center .m-btn");
+    if (first && window.innerWidth >= 700) { try { first.focus({ preventScroll: true }); } catch (e) {} }
+    else { var sh = host.querySelector(".m-sheet"); if (sh) { sh.setAttribute("tabindex", "-1"); try { sh.focus({ preventScroll: true }); } catch (e) {} } }
+    syncFab(k);
+    syncFlow();
+  }
+
+  // Klicks und Eingaben in den Telefonen
+  document.getElementById("stage").addEventListener("click", function (e) {
+    var a = e.target.closest("[data-act]");
+    if (!a) return;
+    var s = a.closest(".slot"); if (!s) return;
+    var k = s.getAttribute("data-phone"), act = a.getAttribute("data-act");
+    if (a.tagName === "A") e.preventDefault();
+    // Notiz je Aussteller
+    if (act && act.indexOf("nt-") === 0) {
+      var nst = phones[k];
+      if (act === "nt-open") { var ok = a.getAttribute("data-key"); nst.noteEdit = { key: ok, text: nst.notes[ok] || "", rec: false }; render(k, true); focusIn(k, 'textarea[data-note="inline"]'); return; }
+      if (act === "nt-cancel") { var ck = nst.noteEdit && nst.noteEdit.key; nst.noteEdit = null; render(k, true); if (ck) focusIn(k, '[data-key="' + ck + '"]'); return; }
+      if (act === "nt-save") {
+        var ed = nst.noteEdit; if (!ed) return;
+        var tx = ed.text.trim();
+        if (tx) nst.notes[ed.key] = tx; else delete nst.notes[ed.key];
+        nst.noteOpen[ed.key] = false; nst.noteEdit = null; nst.touched = true;
+        render(k, true); focusIn(k, '[data-key="' + ed.key + '"]'); return;
+      }
+      if (act === "nt-toggle") { var tk = a.getAttribute("data-key"); nst.noteOpen[tk] = !nst.noteOpen[tk]; render(k, true); focusIn(k, '.nx-chev[data-key="' + tk + '"]'); return; }
+      if (act === "nt-mic") {
+        var sc2 = a.getAttribute("data-scope"), me = sc2 === "inline" ? nst.noteEdit : nst.noteSheet; if (!me) return;
+        me.rec = !me.rec;
+        if (me.rec && me.text.indexOf(NOTE_SAMPLE) < 0) me.text = (me.text.trim() ? me.text.trim() + " " : "") + NOTE_SAMPLE;
+        if (sc2 === "inline") render(k, true); else drawLayer(k);
+        focusIn(k, '.nt-mic[data-scope="' + sc2 + '"]'); return;
+      }
+      if (act === "nt-sheet") { hideToast(k); nst.noteSheet = { text: nst.notes.renfert || "", rec: false }; nst.view = "note"; drawLayer(k); return; }
+      if (act === "nt-sheet-save") {
+        var st2 = nst.noteSheet ? nst.noteSheet.text.trim() : "";
+        // Gerät kennt den Besucher noch nicht: einmalig E-Mail-Adresse und Einwilligung, danach speichert jede Notiz sofort
+        if (st2 && !nst.known) { nst.pending = { id: "a:renfert", label: EXHIBITOR, go: "home", note: st2 }; nst.view = "h1"; drawLayer(k); return; }
+        if (st2) { nst.notes.renfert = st2; nst.noteOpen.renfert = false; if (!isSaved(nst, "a:renfert")) nst.saved.push({ id: "a:renfert", label: "Renfert GmbH", go: "home" }); nst.touched = true; }
+        else delete nst.notes.renfert;
+        nst.noteSheet = null; nst.view = "page"; drawLayer(k); render(k, true);
+        if (st2) toast(k, "Notiz gespeichert");
+        return;
+      }
+    }
+    if (act === "prq-clear") { phones[k].prQ = ""; var qi = s.querySelector("input[data-prq]"); if (qi) qi.value = ""; prRefresh(k); if (qi) { try { qi.focus({ preventScroll: true }); } catch (err) {} } return; }
+    if (act === "none") { toast(k); return; }
+    if (act === "go") { var gr = a.getAttribute("data-go"); go(k, gr, a.getAttribute("data-from")); return; }
+    if (act === "mb-pick") {
+      var mi = +a.getAttribute("data-i"), ms = phones[k].muster.sel, at = ms.indexOf(mi);
+      if (at >= 0) ms.splice(at, 1); else { ms.push(mi); ms.sort(); }
+      render(k, true); return;
+    }
+    if (act === "mb-info") { phones[k].muster.info = false; render(k, true); return; }
+    if (act === "mb-cancel") { phones[k].muster.sel = []; render(k); return; }
+    if (act === "mb-send") { phones[k].muster.done = true; render(k); return; }
+    if (act === "heart") {
+      var hst = phones[k], it = { id: a.getAttribute("data-id"), label: a.getAttribute("data-label"), go: a.getAttribute("data-go") };
+      if (!hst.known) { hst.pending = it; hst.view = "h1"; drawLayer(k); return; }
+      var had = isSaved(hst, it.id);
+      hst.touched = true;
+      if (had) hst.saved = hst.saved.filter(function (x) { return x.id !== it.id; }); else hst.saved.push(it);
+      render(k, true);
+      var same = s.querySelector('.hb[data-id="' + it.id.replace(/"/g, '\\"') + '"]'); if (same) { try { same.focus({ preventScroll: true }); } catch (err) {} }
+      if (had) toast(k, "Entfernt"); else toast(k, "Gemerkt"); return;
+    }
+    if (act === "h-next") {
+      if (!mailOk(k, s)) return;
+      var nst = phones[k];
+      nst.known = true; nst.email = nst.form.email.trim();
+      nst.touched = true;
+      if (nst.pending && nst.pending.note) {
+        nst.notes.renfert = nst.pending.note; nst.noteOpen.renfert = false;
+        if (!isSaved(nst, "a:renfert")) nst.saved.push({ id: "a:renfert", label: EXHIBITOR, go: "home" });
+        nst.pending = null; nst.noteSheet = null; nst.view = "page"; drawLayer(k); render(k, true);
+        toast(k, "Notiz gespeichert"); return;
+      }
+      if (nst.pending && !isSaved(nst, nst.pending.id)) nst.saved.push(nst.pending);
+      nst.pending = null;
+      nst.askInfo = !infoGiven(nst);
+      render(k, true);
+      nst.view = "h2";
+      drawLayer(k); return;
+    }
+    if (act === "h-done") { phones[k].view = "hdone"; drawLayer(k); return; }
+    if (act === "mail-open") {
+      // Der Link in der E-Mail öffnet die Merkliste und bestätigt zugleich die Adresse
+      var vst = phones[k]; vst.verified = true; go(k, "saved");
+      if (vst.reqs) { vst.reqs = 0; toast(k, "Ihre Anfrage wurde an " + EXHIBITOR + " gesendet.", 3200); }
+      return;
+    }
+    if (act === "filt") { phones[k].filt = a.getAttribute("data-filt"); render(k, true); var fb = s.querySelector('.rb-chip[data-filt="' + phones[k].filt + '"]'); if (fb) { try { fb.focus({ preventScroll: true }); } catch (err) {} } return; }
+    if (act === "pw-no") { phones[k].pwHide = true; render(k, true); return; }
+    if (act === "pw-ok") {
+      var pst = phones[k], pv = pst.form.pw || "";
+      if (pv && pv.length < 8) {
+        var pin = s.querySelector('.layer-host input[data-f="pw"]');
+        if (pin) { pin.setAttribute("aria-invalid", "true"); var hp = pin.parentNode.querySelector(".m-help"); if (hp) hp.className = "m-err"; try { pin.focus({ preventScroll: true }); } catch (err) {} }
+        return;
+      }
+      pst.acct = true; pst.view = "page"; pst.form.pw = ""; drawLayer(k); render(k, true); return;
+    }
+    if (act === "dl-xlsx" || act === "dl-csv") { phones[k].view = "page"; drawLayer(k); toast(k, "Vorschau: Ihre Merkliste würde jetzt als " + (act === "dl-xlsx" ? "Excel-Liste" : "CSV-Datei") + " heruntergeladen.", 3200); return; }
+    if (act === "ex-heart") { var xk = a.getAttribute("data-ex"), xo = phones[k].exOff, was = !!xo[xk]; xo[xk] = !was; phones[k].touched = true; render(k, true); toast(k, was ? "Gemerkt" : "Entfernt"); return; }
+    if (act === "logout") {
+      var lst = phones[k];
+      lst.touched = true; lst.known = false; lst.email = ""; lst.verified = false; lst.reqs = 0; lst.saved = []; lst.form.email = "anna.beispiel@praxis-beispiel.de"; lst.form.consent = false; lst.form.mconsent = false; lst.acct = false; lst.pwHide = false; lst.exOff = {}; lst.form.pw = ""; lst.notes = {}; lst.noteOpen = {}; lst.noteEdit = null;
+      render(k, true); toast(k, "Abgemeldet"); return;
+    }
+    if (act === "c-next") {
+      if (!mailOk(k, s)) return;
+      var cst = phones[k], em = cst.form.email.trim();
+      if (cst.email && em !== cst.email) cst.verified = false;
+      cst.known = true; cst.email = em;
+      if (!cst.verified) cst.reqs++;
+      cst.askInfo = !infoGiven(cst);
+      render(k, true); cst.view = "s2"; drawLayer(k); return;
+    }
+    if (act === "c-done") { phones[k].view = "done"; drawLayer(k); return; }
+    if (act === "pic") { phones[k].pic = +a.getAttribute("data-i"); render(k, true); return; }
+    if (act === "s1" && !a.closest(".m-layer")) { phones[k].form.to = a.getAttribute("data-to") || ""; }
+    if (act === "preset") {
+      var key = a.getAttribute("data-key"), pr = PRESETS.filter(function (p) { return p[0] === key; })[0];
+      phones[k].form.message = pr[2]; phones[k].form.preset = key;
+      var ta = s.querySelector('textarea[data-f="message"]'); if (ta) { ta.value = pr[2]; try { ta.focus({ preventScroll: true }); } catch (err) {} }
+      markPresets(s, key);
+      return;
+    }
+    if (act === "premium") { if (k !== "lock") return; phones[k].view = "p-" + a.getAttribute("data-key"); }
+    else phones[k].view = act;
+    drawLayer(k);
+  });
+  function prRefresh(k) {
+    var s = slot(k), st = phones[k], ar = s.querySelector(".pr-area"); if (!ar) return;
+    CUR = st;
+    ar.innerHTML = prArea(st);
+    var x = s.querySelector(".pq-x"); if (x) x.hidden = !st.prQ;
+    pgChipScroll(k); updateHint(k);
+  }
+  // aktiver Gruppen-Chip sichtbar in der wischbaren Zeile
+  function pgChipScroll(k) {
+    var row = slot(k).querySelector(".pg-chips"), on = row && row.querySelector('[aria-pressed="true"]');
+    if (row && on && on.offsetLeft + on.offsetWidth > row.clientWidth) row.scrollLeft = on.offsetLeft - 24;
+  }
+  function store(e) {
+    if (e.target.getAttribute && e.target.getAttribute("data-prq")) {
+      if (e.type !== "input") return;
+      var qs = e.target.closest(".slot"); if (!qs) return;
+      var qk = qs.getAttribute("data-phone"); phones[qk].prQ = e.target.value; prRefresh(qk); return;
+    }
+    if (e.target.getAttribute && e.target.getAttribute("data-lang") && e.type === "change") {
+      var ls = e.target.closest(".slot"), lk = ls.getAttribute("data-phone");
+      phones[lk].lang = e.target.value; render(lk, true); return;
+    }
+    var nk = e.target.getAttribute && e.target.getAttribute("data-note");
+    if (nk) {
+      var ns = phones[e.target.closest(".slot").getAttribute("data-phone")], ned = nk === "inline" ? ns.noteEdit : ns.noteSheet;
+      if (ned) ned.text = e.target.value;
+      growNote(e.target); return;
+    }
+    var el = e.target, f = el.getAttribute && el.getAttribute("data-f"); if (!f) return;
+    var s = el.closest(".slot"); if (!s) return;
+    var form = phones[s.getAttribute("data-phone")].form;
+    form[f] = el.type === "checkbox" ? el.checked : el.value;
+    if (f === "email" && el.getAttribute("aria-invalid")) { el.removeAttribute("aria-invalid"); var oldErr = el.closest(".m-field") && el.closest(".m-field").querySelector(".m-err"); if (oldErr) oldErr.remove(); }
+    if (f === "pw" && el.getAttribute("aria-invalid")) { el.removeAttribute("aria-invalid"); var pe = el.parentNode.querySelector(".m-err"); if (pe) pe.className = "m-help"; }
+    if (f === "message" && e.type === "input" && form.preset) { form.preset = ""; markPresets(s, ""); }
+  }
+  function markPresets(s, key) {
+    s.querySelectorAll(".m-preset").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-key") === key)); });
+  }
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape") return;
+    var k = TIERS[ui.tier], st = phones[k];
+    if (st.view === "page") return;
+    st.view = "page"; drawLayer(k);
+    var b = slot(k).querySelector(".m-cta, .m-menu-btn"); if (b && window.innerWidth >= 700) { try { b.focus({ preventScroll: true }); } catch (err) {} }
+  });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { nxFit(); });
+  window.addEventListener("resize", function () { nxFit(); });
+  document.getElementById("stage").addEventListener("input", store);
+  document.getElementById("stage").addEventListener("change", store);
+
+  // ---------- Ansicht wählen ----------
+  function applyTier() {
+    Object.keys(TIERS).forEach(function (t) {
+      document.getElementById("pv-" + t).setAttribute("aria-pressed", String(t === ui.tier));
+      slot(TIERS[t]).hidden = t !== ui.tier;
+    });
+    layout();
+  }
+  function setTier(t) {
+    ui.tier = t;
+    ["lock", "msb", "premium"].forEach(function (k) { phones[k] = freshPhone(k); mount(k); });
+    try { history.replaceState(null, "", "#" + t); } catch (err) { location.hash = t; }
+    applyTier();
+  }
+  Object.keys(TIERS).forEach(function (t) {
+    document.getElementById("pv-" + t).addEventListener("click", function () { setTier(t); });
+  });
+  document.getElementById("pv-reset").addEventListener("click", function () {
+    ["lock", "msb", "premium"].forEach(function (k) { phones[k] = freshPhone(k); mount(k); });
+    window.scrollTo(0, 0);
+  });
+  document.querySelectorAll(".pv-seg--flow button").forEach(function (b) {
+    b.addEventListener("click", function () { story(+b.getAttribute("data-step")); });
+  });
+  window.addEventListener("hashchange", function () { var t = tierFromHash(); if (t && t !== ui.tier) { ui.tier = t; applyTier(); } });
+
+  // ---------- Telefone in die Szene setzen: links der QR-Tafel ----------
+  var QR_LEFT = 1094, PW = 418, PH = 872;
+  function place(k, x, y, s) {
+    var el = slot(k);
+    el.style.transform = "translate(" + Math.round(x) + "px," + Math.round(y) + "px)";
+    el.style.setProperty("--s", s.toFixed(3));
+  }
+  function layout() {
+    var stage = document.getElementById("stage");
+    if (window.innerWidth < 700) { ["lock", "msb", "premium"].forEach(function (k) { slot(k).style.transform = ""; slot(k).style.removeProperty("--s"); }); updateHint(TIERS[ui.tier]); return; }
+    var W = stage.clientWidth, H = stage.clientHeight;
+    // Schritt 1: der QR-Aufsteller ist vergrößert (um die Mitte des Tresens, x 1185), das Telefon rückt entsprechend nach links
+    var left = 24, right = W - 24;
+    var padY = 10;
+    // ein Telefon, mittig; nie über der QR-Tafel
+    var s = Math.min(1, (H - 2 * padY) / PH);
+    var x = W / 2 - PW * s / 2;
+    if (x + PW * s > right) x = right - PW * s;
+    x = Math.max(left, x);
+    place(TIERS[ui.tier], x, (H - PH * s) / 2, s);
+    updateHint(TIERS[ui.tier]);
+  }
+  window.addEventListener("resize", layout);
+  window.addEventListener("scroll", function () { if (window.innerWidth < 700) updateHint(TIERS[ui.tier]); }, { passive: true });
+
+  ["lock", "msb", "premium"].forEach(mount);
+  if (location.hash === "#basis") setTier(ui.tier); else applyTier();
+})();
+</script>
+
+</body></html>
